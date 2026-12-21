@@ -1,0 +1,58 @@
+{
+  "name": "postais-cervaes",
+  "productName": "Postais Cervães",
+  "version": "1.0.0",
+  "description": "Postais, cartazes e avisos da Junta de Freguesia de Cervães",
+  "main": "main.js",
+  "author": "Junta de Freguesia de Cervães",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "pt.cervaes.postais",
+    "productName": "Postais Cervães",
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-render.js",
+      "src/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Postais Cervães",
+      "artifactName": "Postais-Cervaes-Instalador-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Postais-Cervaes-Portatil-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tomasm9206/programa_junta_posters.git"
+  }
+}

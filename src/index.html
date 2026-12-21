@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+<title>Postais Cervães</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/poster.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <img src="assets/brasao.png" class="tb-logo" alt="">
+  <div class="tb-title">
+    <b>Postais &amp; Cartazes</b>
+    <span>Junta de Freguesia de Cervães</span>
+  </div>
+  <div class="tb-actions">
+    <button class="btn ghost" id="btn-novo" title="Voltar aos textos originais desta ocasião">↺ Repor textos</button>
+    <button class="btn ghost" id="btn-abrir">📂 Abrir trabalho</button>
+    <button class="btn ghost" id="btn-guardar">💾 Guardar trabalho</button>
+  </div>
+</header>
+
+<main class="app">
+  <!-- ============ OCASIÕES ============ -->
+  <aside class="panel left">
+    <div class="search"><input id="procura" type="search" placeholder="Procurar ocasião…"></div>
+    <nav id="ocasioes"></nav>
+  </aside>
+
+  <!-- ============ PRÉ-VISUALIZAÇÃO ============ -->
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="seg" id="formatos"></div>
+      <div class="seg small" id="modos">
+        <button data-modo="cor" class="on">🎨 Cores</button>
+        <button data-modo="pb">⚫ Preto e branco</button>
+      </div>
+    </div>
+    <div class="preview-wrap" id="preview-wrap">
+      <div id="preview"></div>
+    </div>
+    <div class="layouts-title">Escolha o modelo <span>(clique para aplicar)</span></div>
+    <div class="layouts" id="layouts"></div>
+  </section>
+
+  <!-- ============ EDIÇÃO ============ -->
+  <aside class="panel right">
+    <section class="box">
+      <h3>✍️ Textos</h3>
+      <label class="lbl">Frases prontas</label>
+      <div class="row">
+        <select id="frases"></select>
+        <button class="btn icon" id="btn-proxima" title="Experimentar a frase seguinte">⟳</button>
+      </div>
+      <label class="lbl" for="f-titulo">Título</label>
+      <input id="f-titulo" data-campo="titulo">
+      <label class="lbl" for="f-subtitulo">Subtítulo</label>
+      <input id="f-subtitulo" data-campo="subtitulo">
+      <label class="lbl" for="f-mensagem">Mensagem</label>
+      <textarea id="f-mensagem" data-campo="mensagem" rows="7"></textarea>
+      <div class="hint">Dica: escreva <b>**assim**</b> para pôr palavras a <b>negrito</b>. Linha em branco = espaço.</div>
+      <label class="lbl" for="f-assinatura">Assinatura</label>
+      <input id="f-assinatura" data-campo="assinatura">
+      <label class="lbl" for="f-info">Rodapé / data / local</label>
+      <input id="f-info" data-campo="info">
+    </section>
+
+    <section class="box">
+      <h3>🎨 Aparência</h3>
+      <label class="lbl" for="paleta">Cores</label>
+      <select id="paleta"></select>
+      <label class="lbl" for="fonte">Letra do título</label>
+      <select id="fonte"></select>
+      <label class="lbl" for="escala">Tamanho do texto <span id="escala-v">100%</span></label>
+      <input type="range" id="escala" min="60" max="130" step="5" value="100">
+      <div class="row gap">
+        <button class="btn soft" id="btn-baralhar" title="Muda a posição dos enfeites do fundo">✨ Mudar enfeites</button>
+      </div>
+      <label class="check"><input type="checkbox" id="mostrar-logo" checked> Mostrar o brasão da Junta</label>
+      <div class="row gap">
+        <button class="btn soft" id="btn-logo">🖼️ Carregar outro logótipo</button>
+        <button class="btn soft" id="btn-logo-repor" title="Voltar ao brasão de Cervães">Repor brasão</button>
+      </div>
+      <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+    </section>
+
+    <section class="box">
+      <h3>🖨️ Imprimir e guardar</h3>
+      <label class="check"><input type="checkbox" id="margem" checked> Margem branca de 5 mm (recomendado para impressoras normais)</label>
+      <label class="check" id="folha-wrap"><input type="checkbox" id="folha" checked> <span id="folha-txt">Vários postais por folha A4 (com linhas de corte)</span></label>
+      <button class="btn primary big" id="btn-imprimir">🖨️ Imprimir</button>
+      <div class="row gap">
+        <button class="btn" id="btn-pdf">📄 Guardar PDF</button>
+        <button class="btn" id="btn-png">🖼️ Guardar imagem</button>
+      </div>
+      <div class="hint">A imagem (PNG) é ideal para enviar por WhatsApp, e-mail ou publicar no Facebook.</div>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/poster.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

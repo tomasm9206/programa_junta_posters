@@ -1,0 +1,44 @@
+name: Construir programa para Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Construir instalador e versão portátil
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Guardar os ficheiros .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Postais-Cervaes-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Publicar nova versão (Releases)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
+          body: |
+            ## Postais Cervães ${{ github.ref_name }}
+            - **Postais-Cervaes-Instalador** — instala o programa e cria um atalho no ambiente de trabalho (recomendado).
+            - **Postais-Cervaes-Portatil** — abre diretamente, sem instalar (pode ser usado numa pen USB).
