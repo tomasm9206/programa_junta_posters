@@ -35,14 +35,23 @@ jobs:
             dist/Postais-Cervaes-Portatil-*.exe
           if-no-files-found: error
 
-      - name: Publicar nova versão (Releases)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Ler número da versão
+        id: versao
+        shell: bash
+        run: echo "v=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar na página de downloads (Releases)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.versao.outputs.v }}
+          name: Postais Cervães ${{ steps.versao.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          overwrite_files: true
           files: |
             dist/Postais-Cervaes-Instalador-*.exe
             dist/Postais-Cervaes-Portatil-*.exe
           body: |
-            ## Postais Cervães ${{ github.ref_name }}
+            ## Postais Cervães ${{ steps.versao.outputs.v }}
             - **Postais-Cervaes-Instalador** — instala o programa e cria um atalho no ambiente de trabalho (recomendado).
             - **Postais-Cervaes-Portatil** — abre diretamente, sem instalar (pode ser usado numa pen USB).
