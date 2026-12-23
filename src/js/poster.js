@@ -25,8 +25,16 @@
       'hora': hora(c.hora), 'hora fim': hora(c.horaFim), 'local': c.local,
       'presidente': f.presidente, 'telefone': f.telefone, 'email': f.email, 'e-mail': f.email,
       'morada': f.morada, 'horario': f.horario, 'site': f.site, 'hoje': DX(new Date(), { ano: true }),
-      'nome': state.nomeAtual,
+      'nome': state.nomeAtual, 'idade': state.idadeAtual,
+      'numero': c.numero, 'n.º': c.numero,
+      'pontos': pontosTexto(c.pontos), 'ordem de trabalhos': pontosTexto(c.pontos),
     };
+  }
+  // ordem de trabalhos: um ponto por linha → "1. …;" (o último termina com ponto final)
+  function pontosTexto(t) {
+    const ls = String(t || '').split('\n').map(l => l.trim().replace(/^\d+[.)º]?\s*/, '').replace(/[;.]+$/, '')).filter(Boolean);
+    if (!ls.length) return ['1. ______________________;', '2. ______________________;', '3. ______________________.'].join('\n');
+    return ls.map((l, i) => `${i + 1}. ${l}${i === ls.length - 1 ? '.' : ';'}`).join('\n');
   }
   function preencher(texto, state) {
     if (!texto || texto.indexOf('[') < 0) return texto || '';
@@ -39,7 +47,8 @@
   }
   let ESTADO = {}; // estado do cartaz a ser desenhado (para preencher os campos)
   const rich = t => esc(preencher(t, ESTADO)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const msgHTML = t => preencher(String(t || ''), ESTADO).split('\n').map(l => l.trim() ? `<p>${esc(l).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : '<p class="sp"></p>').join('');
+  // linha só com "____" = espaço para escrever à mão (desenhado como uma linha contínua)
+  const msgHTML = t => preencher(String(t || ''), ESTADO).split('\n').map(l => /^\s*_{6,}\s*$/.test(l) ? '<p class="linha-mao"></p>' : l.trim() ? `<p>${esc(l).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : '<p class="sp"></p>').join('');
 
   /* ---------- código QR ---------- */
   const qrCache = new Map();
@@ -192,6 +201,15 @@
         </div>
         <div class="foot">${info(ctx)}</div>`,
     },
+    edital: {
+      nome: 'Edital', fonte: 'Cinzel',
+      html: ctx => `
+        <div class="frame"><i></i></div>
+        ${ctx.s.mostrarLogo ? `<img class="watermark" src="${ctx.logo}" alt="">` : ''}
+        <div class="head">${logoImg(ctx)}<div class="head-t"><span>Freguesia de</span><b>Cervães</b><span>Junta de Freguesia · Concelho de Vila Verde</span></div></div>
+        ${fit(`<div class="ed-t">${title(ctx)}${sub(ctx)}</div>${msg(ctx)}<div class="ed-fim">${info(ctx)}<div class="ed-sig">${sign(ctx)}<div class="sig-line"></div>${nomeAssinante(ctx) ? `<div class="t-sign-name">${esc(nomeAssinante(ctx))}</div>` : ''}</div></div>${qr(ctx)}`)}
+        <div class="foot">${contactos(ctx) || 'Junta de Freguesia de Cervães'}</div>`,
+    },
     aviso: {
       nome: 'Aviso oficial', fonte: null,
       html: ctx => `
@@ -294,5 +312,17 @@
     return Promise.all([document.fonts.ready, ...imgs]);
   }
 
-  window.POSTER = { build, autoFit, whenReady, LAYOUTS, esc, preencher };
+  /* Linha da lista de nomes → estado com [nome] e [idade]
+     ex.: "D. Maria Silva (90 anos)" → nome "D. Maria Silva", idade "90" */
+  function pessoaDeLinha(linha) {
+    const l = String(linha || '').trim();
+    const m = /^(.*?)\s*\((\d{1,3})\s*anos?\)\s*$/i.exec(l);
+    return m ? { nome: m[1].trim(), idade: m[2] } : { nome: l, idade: '' };
+  }
+  function comPessoa(state, linha) {
+    const p = pessoaDeLinha(linha);
+    return Object.assign({}, state, { nomeAtual: p.nome, idadeAtual: p.idade });
+  }
+
+  window.POSTER = { build, autoFit, whenReady, LAYOUTS, esc, preencher, pessoaDeLinha, comPessoa };
 })();

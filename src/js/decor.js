@@ -321,6 +321,39 @@
     <path d="M30 64 C30 74 36 82 46 84" ${s(W, 5)} opacity=".6"/>
     <path d="M22 22 L78 90" ${s(C3, 0)}/>`);
 
+  I.scroll = () => svg(`<path d="M22 12 H76 a8 8 0 0 1 8 8 V82 a8 8 0 0 1 -8 8 H26 a8 8 0 0 1 -8 -8 V20 a8 8 0 0 1 4 -8Z" style="fill:var(--paper);stroke:var(--c1);stroke-width:4"/>
+    <path d="M18 20 a8 8 0 0 1 16 0 V26 H18Z" ${f(C1)}/>
+    <path d="M32 34 H72 M32 46 H72 M32 58 H64 M32 70 H56" ${s('var(--ink)', 4)} opacity=".7"/>
+    <circle cx="70" cy="76" r="11" ${f(C2)}/><path d="M64 84 L60 96 L67 92 L70 98 L73 92 L80 96 L76 84Z" ${f(C2)}/>
+    <circle cx="70" cy="76" r="6" ${f(C3)}/>`);
+  I.cake = () => svg(`<rect x="14" y="52" width="72" height="40" rx="6" ${f(C1)}/>
+    <path d="M14 62 C22 70 30 54 38 62 C46 70 54 54 62 62 C70 70 78 54 86 62 V58 a6 6 0 0 0 -6 -6 H20 a6 6 0 0 0 -6 6Z" ${f(W)}/>
+    <rect x="10" y="88" width="80" height="6" rx="3" ${f(C2)}/>
+    <g ${f(C3)}><rect x="30" y="30" width="6" height="22" rx="2"/><rect x="47" y="26" width="6" height="26" rx="2"/><rect x="64" y="30" width="6" height="22" rx="2"/></g>
+    <g ${f(C2)}><path d="M33 16 C37 22 37 26 33 28 C29 26 29 22 33 16Z"/><path d="M50 12 C54 18 54 22 50 24 C46 22 46 18 50 12Z"/><path d="M67 16 C71 22 71 26 67 28 C63 26 63 22 67 16Z"/></g>
+    <g ${f(C3)}><circle cx="28" cy="76" r="3"/><circle cx="50" cy="80" r="3"/><circle cx="72" cy="76" r="3"/></g>`);
+  I.sun = () => {
+    let r = '';
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x1, y1] = pol(a, 30), [x2, y2] = pol(a, i % 2 ? 42 : 47); r += `M${x1} ${y1}L${x2} ${y2}`; }
+    return svg(`<path d="${r}" ${s(C3, 6)}/><circle cx="50" cy="50" r="24" ${f(C1)}/><circle cx="50" cy="50" r="17" ${f(C3)} opacity=".55"/>`);
+  };
+  I.truck = () => svg(`<rect x="6" y="28" width="54" height="40" rx="4" ${f(C1)}/>
+    <path d="M60 40 H78 L92 56 V68 H60Z" ${f(C2)}/><path d="M66 45 H76 L85 56 H66Z" ${f(W)}/>
+    <circle cx="24" cy="72" r="10" ${f('var(--ink)')}/><circle cx="24" cy="72" r="4" ${f(W)}/>
+    <circle cx="76" cy="72" r="10" ${f('var(--ink)')}/><circle cx="76" cy="72" r="4" ${f(W)}/>
+    <path d="M16 40 H50 M16 50 H44" ${s(W, 4)} opacity=".7"/>`);
+  I.paw = () => svg(`<path d="M50 50 C66 50 80 66 78 78 C76 90 62 86 50 86 C38 86 24 90 22 78 C20 66 34 50 50 50Z" ${f(C1)}/>
+    <g ${f(C2)}><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-20 22 42)"/><ellipse cx="40" cy="22" rx="9" ry="13"/>
+    <ellipse cx="60" cy="22" rx="9" ry="13"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(20 78 42)"/></g>`);
+  I.ballot = () => svg(`<path d="M30 8 H70 V48 H30Z" style="fill:var(--paper);stroke:var(--ink);stroke-width:3"/>
+    <path d="M38 26 L47 36 L63 18" ${s(C1, 6)}/>
+    <rect x="10" y="44" width="80" height="48" rx="6" ${f(C2)}/><rect x="26" y="42" width="48" height="7" rx="3" ${f('var(--ink)')}/>
+    <rect x="30" y="64" width="40" height="12" rx="3" ${f(W)} opacity=".85"/>`);
+  I.document = () => svg(`<path d="M20 6 H62 L82 26 V94 H20Z" style="fill:var(--paper);stroke:var(--c1);stroke-width:4;stroke-linejoin:round"/>
+    <path d="M62 6 V26 H82" ${s('var(--c1)', 4)}/>
+    <path d="M32 40 H70 M32 52 H70 M32 64 H62" ${s('var(--ink)', 4)} opacity=".65"/>
+    <circle cx="66" cy="80" r="12" ${f(C2)}/><path d="M60 80 L65 85 L73 75" ${s(W, 4)}/>`);
+
   /* ----- Lenço dos Namorados: motivos bordados ----- */
   const E1 = 'var(--e1)', E2 = 'var(--e2)', E3 = 'var(--e3)', E4 = 'var(--e4)', EK = 'var(--ek)';
   const ponto = (c, w = 1.6) => `style="fill:none;stroke:${c};stroke-width:${w};stroke-dasharray:${w * 1.6} ${w * 1.1};stroke-linecap:round"`;

@@ -72,4 +72,19 @@
   const apagarTrabalho = id => tx('trabalhos', 'readwrite', st => st.delete(id));
 
   window.TRABALHOS = { guardar: guardarTrabalho, listar: listarTrabalhos, apagar: apagarTrabalho };
+
+  /* acesso direto às lojas (cópia de segurança) */
+  window.BD = {
+    todos: loja => tx(loja, 'readonly', st => st.getAll()).then(r => r || []),
+    por: (loja, rec) => tx(loja, 'readwrite', st => st.put(rec)),
+    blobParaDataURL,
+    dataURLParaBlob: async u => {
+      const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(u || '');
+      if (!m) throw new Error('fotografia inválida');
+      const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+      const a = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return new Blob([a], { type: m[1] || 'image/jpeg' });
+    },
+  };
 })();

@@ -38,6 +38,11 @@
     junta:     { c1: '#1d3b6e', c2: '#b8860b', c3: '#d6a419', bg: '#f7f6f2', dark: '#0c1c38' },
     urgente:   { c1: '#c0161f', c2: '#1d1d1d', c3: '#f2b705', bg: '#fffaf5', dark: '#3d0508' },
     evento:    { c1: '#0f766e', c2: '#e76f51', c3: '#f4c542', bg: '#f8fbf8', dark: '#05312d' },
+    floresta:  { c1: '#2f6b2f', c2: '#c77d1a', c3: '#e9b949', bg: '#f7f8f1', dark: '#13300f' },
+    calor:     { c1: '#d9480f', c2: '#1d3557', c3: '#f2b705', bg: '#fff8f0', dark: '#3d1405' },
+    animais:   { c1: '#1f6f8b', c2: '#e07a2e', c3: '#f2c14e', bg: '#f4f9fb', dark: '#0b2c38' },
+    aniversario: { c1: '#c2185b', c2: '#1f5fa8', c3: '#f2b33d', bg: '#fff8fb', dark: '#4a0a24' },
+    edital:    { c1: '#1d3b6e', c2: '#8a6a1e', c3: '#b8932f', bg: '#ffffff', dark: '#0c1c38' },
   };
 
   /* Paletas que o utilizador pode escolher manualmente (além da automática) */
@@ -61,6 +66,7 @@
     { id: 'nacionais', nome: 'Feriados nacionais' },
     { id: 'locais', nome: 'Vila Verde e Cervães' },
     { id: 'avisos', nome: 'Avisos da Junta' },
+    { id: 'editais', nome: 'Editais e convocatórias' },
   ];
 
   /* ---------- Ocasiões ----------
@@ -330,6 +336,21 @@
       ],
     },
 
+    {
+      id: 'aniversario', grupo: 'festas', nome: 'Aniversário / Parabéns', data: 'qualquer altura',
+      paleta: P.aniversario, hero: 'cake', decor: ['confetti', 'star', 'sparkle'], fonte: 'Dancing Script', layout: 'festivo',
+      frases: [
+        { titulo: 'Muitos Parabéns!', subtitulo: '[nome]',
+          mensagem: 'Neste dia tão especial, a Junta de Freguesia de Cervães deseja-lhe um feliz aniversário, com muita saúde, alegria e na companhia de quem mais gosta.' },
+        { titulo: 'Feliz Aniversário', subtitulo: '[idade] anos de vida',
+          mensagem: 'Caro(a) [nome],\nA Junta de Freguesia de Cervães felicita-o(a) pelos seus [idade] anos e deseja-lhe muitos mais, com saúde e felicidade.' },
+        { titulo: '100 Anos!', subtitulo: '[nome]',
+          mensagem: 'Um século de vida é uma bênção para toda a freguesia.\nA Junta de Freguesia de Cervães felicita-o(a) com carinho e admiração neste dia tão especial.' },
+        { titulo: 'Bodas de Ouro', subtitulo: '50 anos de casamento',
+          mensagem: 'Caros [nome],\nA Junta de Freguesia de Cervães felicita-vos pelos 50 anos de vida em comum, um exemplo de amor e dedicação para toda a freguesia.' },
+      ],
+    },
+
     // ===================== AVISOS =====================
     {
       id: 'aviso', grupo: 'avisos', nome: 'Aviso geral', aviso: true,
@@ -338,8 +359,6 @@
       frases: [
         { titulo: 'Aviso', subtitulo: 'Informação à população',
           mensagem: 'A Junta de Freguesia de Cervães informa que…\n\nPara mais informações, contacte a Junta de Freguesia pelo telefone [telefone].' },
-        { titulo: 'Edital', subtitulo: '',
-          mensagem: 'Torna-se público que…\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
       ],
     },
     {
@@ -365,12 +384,14 @@
       ],
     },
     {
-      id: 'assembleia', grupo: 'avisos', nome: 'Convocatória / Assembleia', aviso: true,
-      paleta: P.junta, hero: 'people', decor: [], fonte: 'Cinzel', layout: 'aviso',
+      id: 'assembleia', grupo: 'editais', nome: 'Convocatória da Assembleia', aviso: true, numerado: true,
+      paleta: P.edital, hero: 'people', decor: [], fonte: 'Cinzel', layout: 'edital',
       assinatura: 'O Presidente da Assembleia de Freguesia',
       frases: [
-        { titulo: 'Convocatória', subtitulo: 'Assembleia de Freguesia de Cervães',
-          mensagem: 'Nos termos da lei, convoco a Assembleia de Freguesia de Cervães para uma sessão ordinária, a realizar no dia [data], pelas [hora], com a seguinte ordem de trabalhos:\n\n1. Período de antes da ordem do dia;\n2. ______________________;\n3. Período de intervenção do público.\n\nLocal: [local]' },
+        { titulo: 'Convocatória', subtitulo: 'Edital n.º [número]',
+          mensagem: 'Nos termos da lei, convoco a Assembleia de Freguesia de Cervães para uma sessão ordinária, a realizar no dia [data], pelas [hora], em [local], com a seguinte ordem de trabalhos:\n\n[pontos]\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
+        { titulo: 'Convocatória', subtitulo: 'Sessão extraordinária · Edital n.º [número]',
+          mensagem: 'Nos termos da lei, convoco a Assembleia de Freguesia de Cervães para uma sessão extraordinária, a realizar no dia [data], pelas [hora], em [local], com a seguinte ordem de trabalhos:\n\n[pontos]\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
         { titulo: 'Reunião Pública', subtitulo: 'Convite à população',
           mensagem: 'A Junta de Freguesia convida toda a população a participar numa reunião pública no dia [data], pelas [hora].\nLocal: [local]\n\nA sua opinião conta!' },
       ],
@@ -393,6 +414,8 @@
       frases: [
         { titulo: 'Corte de Estrada', subtitulo: 'Obras na via pública',
           mensagem: 'Informa-se que, devido a obras, a [local] estará cortada ao trânsito entre [data] e [data fim].\n\nPedimos desculpa pelo incómodo.' },
+        { titulo: 'Trânsito Condicionado', subtitulo: 'Procissão / Festa',
+          mensagem: 'No dia [data], entre as [hora] e as [hora fim], o trânsito estará condicionado em [local], devido à realização da procissão.\n\nPedimos a compreensão de todos.' },
       ],
     },
     {
@@ -417,6 +440,95 @@
           mensagem: 'Durante o período crítico é proibido realizar queimadas e fogueiras.\nProteja a floresta. Em caso de incêndio ligue 112.' },
       ],
     },
+    {
+      id: 'terrenos', grupo: 'avisos', nome: 'Limpeza de terrenos', aviso: true,
+      paleta: P.floresta, hero: 'leaf', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Limpeza de Terrenos', subtitulo: 'Prevenção de incêndios',
+          mensagem: 'Informam-se os proprietários e arrendatários de terrenos junto a casas e outras construções de que devem proceder à sua limpeza até [data].\n\nA limpeza dos terrenos é obrigatória por lei e protege pessoas e bens dos incêndios.\n\nPara mais informações contacte a Junta de Freguesia: [telefone].' },
+        { titulo: 'Perigo de Incêndio', subtitulo: 'Todos somos proteção civil',
+          mensagem: 'Respeite as proibições em vigor sobre queimadas e fogueiras.\nAntes de fazer uma queimada, informe-se junto da Junta de Freguesia.\n\nSe vir um incêndio, ligue de imediato **112**.' },
+      ],
+    },
+    {
+      id: 'calor', grupo: 'avisos', nome: 'Aviso de calor', aviso: true,
+      paleta: P.calor, hero: 'sun', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: JUNTA,
+      frases: [
+        { titulo: 'Tempo Quente', subtitulo: 'Proteja-se do calor',
+          mensagem: '• Beba água com frequência, mesmo sem sede.\n• Evite sair nas horas de maior calor (entre as 11h00 e as 17h00).\n• Use roupa leve, chapéu e protetor solar.\n• Esteja atento aos idosos, às crianças e aos doentes.\n\nSNS 24: **808 24 24 24** · Emergência: **112**' },
+      ],
+    },
+    {
+      id: 'monos', grupo: 'avisos', nome: 'Recolha de monos', aviso: true,
+      paleta: P.evento, hero: 'truck', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: JUNTA,
+      frases: [
+        { titulo: 'Recolha de Monos', subtitulo: 'Objetos grandes e velhos',
+          mensagem: 'No dia [data] será feita a recolha de monos (móveis, colchões, eletrodomésticos e outros objetos volumosos) em [local].\n\nColoque os objetos junto à via pública na véspera, sem impedir a passagem.\nInscrições na Junta de Freguesia ou pelo telefone [telefone].' },
+      ],
+    },
+    {
+      id: 'vacinacao', grupo: 'avisos', nome: 'Vacinação de animais', aviso: true,
+      paleta: P.animais, hero: 'paw', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: JUNTA,
+      frases: [
+        { titulo: 'Vacinação Antirrábica', subtitulo: 'e identificação eletrónica de cães e gatos',
+          mensagem: 'Dia: [data]\nHora: das [hora] às [hora fim]\nLocal: [local]\n\nTraga o boletim sanitário do seu animal.\nA vacinação antirrábica dos cães é obrigatória.' },
+      ],
+    },
+    {
+      id: 'eleicoes', grupo: 'avisos', nome: 'Eleições', aviso: true,
+      paleta: P.restaura, hero: 'ballot', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: JUNTA, campos: { hora: '08:00', horaFim: '19:00' },
+      frases: [
+        { titulo: 'Dia de Eleições', subtitulo: 'Exerça o seu direito de voto',
+          mensagem: 'No dia [data], a assembleia de voto da freguesia de Cervães funciona em [local], entre as [hora] e as [hora fim].\n\nLeve o seu documento de identificação.\nVotar é um direito e um dever de todos.' },
+      ],
+    },
+    {
+      id: 'irs', grupo: 'avisos', nome: 'Apoio ao IRS', aviso: true,
+      paleta: P.junta, hero: 'document', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: JUNTA,
+      frases: [
+        { titulo: 'Apoio ao IRS', subtitulo: 'Entrega da declaração',
+          mensagem: 'A Junta de Freguesia de Cervães presta apoio no preenchimento e entrega da declaração de IRS, de [data] a [data fim], durante o horário de atendimento.\n\nTraga a senha de acesso ao Portal das Finanças e o documento de identificação.\nMarcações pelo telefone [telefone].' },
+      ],
+    },
+    {
+      id: 'servicos', grupo: 'avisos', nome: 'Serviços da Junta', aviso: true,
+      paleta: P.junta, hero: 'document', decor: [], fonte: 'Montserrat', layout: 'destaque',
+      assinatura: JUNTA,
+      frases: [
+        { titulo: 'Estamos Aqui para Ajudar', subtitulo: 'Serviços da Junta de Freguesia',
+          mensagem: '**Na Junta de Freguesia pode tratar de:**\n• Atestados de residência e de agregado familiar\n• Licenciamento de cães e gatos\n• Informações sobre apoios sociais\n• ______________________\n\n[horário]\nTelefone: [telefone]' },
+      ],
+    },
+    {
+      id: 'achados', grupo: 'avisos', nome: 'Perdidos e achados', aviso: true,
+      paleta: P.junta, hero: 'info', decor: [], fonte: 'Montserrat', layout: 'aviso',
+      assinatura: JUNTA,
+      frases: [
+        { titulo: 'Perdidos e Achados', subtitulo: '',
+          mensagem: 'Foi encontrado(a) ______________________ em [local], no dia [data].\n\nQuem o reconhecer pode dirigir-se à Junta de Freguesia, durante o horário de atendimento, para o levantar.' },
+      ],
+    },
+
+    // ===================== EDITAIS =====================
+    {
+      id: 'edital', grupo: 'editais', nome: 'Edital', aviso: true, numerado: true,
+      paleta: P.edital, hero: 'scroll', decor: [], fonte: 'Cinzel', layout: 'edital',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Edital', subtitulo: 'N.º [número]',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, **torna público** que:\n\n______________________________________________\n______________________________________________\n______________________________________________\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
+        { titulo: 'Edital', subtitulo: 'N.º [número] · Consulta pública',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, **torna público** que se encontra em consulta pública, de [data] a [data fim], o documento ______________________, que pode ser consultado na sede da Junta de Freguesia, durante o horário de atendimento.\n\nAs sugestões podem ser entregues na Junta de Freguesia ou enviadas para [email].\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
+        { titulo: 'Edital', subtitulo: 'N.º [número] · Reunião de Junta',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, **torna público** que a reunião pública da Junta de Freguesia se realiza no dia [data], pelas [hora], em [local], com a seguinte ordem de trabalhos:\n\n[pontos]\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
+      ],
+    },
   ];
 
   OCASIOES.forEach(o => {
@@ -432,6 +544,8 @@
     { id: 'a5v', nome: 'Postal A5 vertical', curto: 'Postal A5 vertical', w: 148, h: 210, folha: { w: 297, h: 210, cols: 2, rows: 1 } },
     { id: 'a6h', nome: 'Postal 15×10 cm', curto: 'Postal 15×10', w: 148, h: 105, folha: { w: 297, h: 210, cols: 2, rows: 2 } },
     { id: 'quad', nome: 'Quadrado (Facebook / redes)', curto: 'Quadrado (redes sociais)', w: 150, h: 150 },
+    { id: 'story', nome: 'Estado do WhatsApp / Story (telemóvel)', curto: 'Estado WhatsApp', w: 108, h: 192 },
+    { id: 'a3v', nome: 'Cartaz A3 vertical (grande)', curto: 'A3', w: 297, h: 420 },
   ];
 
   const FONTES = [

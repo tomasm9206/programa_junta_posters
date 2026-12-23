@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld('api', {
   exportar: job => ipcRenderer.invoke('exportar', job),
   guardarTrabalho: (dados, nome) => ipcRenderer.invoke('trabalho:guardar', dados, nome),
   abrirTrabalho: () => ipcRenderer.invoke('trabalho:abrir'),
+  guardarFicheiro: (tipo, nome, dados) => ipcRenderer.invoke('ficheiro:guardar', tipo, nome, dados),
+  abrirFicheiro: tipo => ipcRenderer.invoke('ficheiro:abrir', tipo),
   versao: () => ipcRenderer.invoke('app:versao'),
   impressoras: () => ipcRenderer.invoke('impressoras'),
   instalarAtualizacao: () => ipcRenderer.send('app:instalar-atualizacao'),

@@ -10,12 +10,42 @@
   const fmt = job.formato;
   const nomes = (job.nomes || []).map(n => String(n).trim()).filter(Boolean);
 
-  if (job.modo === 'png') {
+  if (job.etiquetas) {
+    /* ---------- folhas de etiquetas de morada ---------- */
+    const { tipo: t, itens, inicio } = job.etiquetas;
+    const porFolha = t.cols * t.rows, vazias = Math.max(0, Math.min(porFolha - 1, (inicio || 1) - 1));
+    document.getElementById('page-style').textContent =
+      `@page{size:210mm 297mm;margin:0} .sheet{width:210mm;height:297mm;position:relative;display:block}`;
+    const todas = Array(vazias).fill(null).concat(itens);
+    const caixas = [];
+    for (let f = 0; f * porFolha < todas.length; f++) {
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet';
+      out.appendChild(sheet);
+      for (let i = 0; i < porFolha; i++) {
+        const it = todas[f * porFolha + i];
+        if (!it) continue;
+        const c = i % t.cols, r = Math.floor(i / t.cols);
+        const el = document.createElement('div');
+        el.className = 'etiqueta';
+        el.style.cssText = `left:${t.left + c * (t.w + t.gx)}mm;top:${t.top + r * (t.h + t.gy)}mm;width:${t.w}mm;height:${t.h}mm`;
+        el.innerHTML = `<div class="et-in">${it.map((l, k) => `<div class="${k ? '' : 'et-nome'}">${POSTER.esc(l)}</div>`).join('')}</div>`;
+        sheet.appendChild(el);
+        caixas.push(el);
+      }
+    }
+    await document.fonts.ready;
+    // texto comprido: reduzir a letra até caber
+    caixas.forEach(el => {
+      const inn = el.firstElementChild;
+      for (let pt = 11; pt >= 6.5 && (inn.scrollHeight > el.clientHeight || inn.scrollWidth > el.clientWidth); pt -= 0.5) inn.style.fontSize = pt + 'pt';
+    });
+  } else if (job.modo === 'png') {
     document.getElementById('page-style').textContent = 'html,body{width:100vw;height:100vh;overflow:hidden}';
     const p = document.createElement('div');
     p.dataset.size = 'width:100vw;height:100vh';
     out.appendChild(p);
-    const st = nomes.length ? Object.assign({}, job.state, { nomeAtual: nomes[0] }) : job.state;
+    const st = nomes.length ? POSTER.comPessoa(job.state, nomes[0]) : job.state;
     POSTER.build(p, st, { noFit: true });
     await POSTER.whenReady(p);
     POSTER.build(p, st);
@@ -28,7 +58,7 @@
     const cols = multi ? fmt.folha.cols : 1, rows = multi ? fmt.folha.rows : 1, porFolha = cols * rows;
     // postais com nome: um postal por pessoa; sem nomes: a folha inteira com o mesmo postal
     const estados = nomes.length
-      ? nomes.map(n => Object.assign({}, job.state, { nomeAtual: n }))
+      ? nomes.map(n => POSTER.comPessoa(job.state, n))
       : Array.from({ length: porFolha }, () => job.state);
     const posters = [];
     for (let f = 0; f * porFolha < estados.length; f++) {

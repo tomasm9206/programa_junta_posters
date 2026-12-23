@@ -324,3 +324,35 @@
 @container (orientation: landscape) {
   .poster.pb.L-foto .shade { background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,.9) 50%, transparent 75%); }
 }
+
+/* ---------- EDITAL (documento oficial) ---------- */
+.L-edital { --ts: 9; --ms: 3.8; --paper: #ffffff; }
+.L-edital .frame { position: absolute; inset: 3.5cqmin; border: .45cqmin solid var(--c1); }
+.L-edital .frame i { position: absolute; inset: .9cqmin; border: .15cqmin solid var(--c3); }
+.L-edital .watermark { position: absolute; width: 70cqmin; left: 50%; top: 60%; transform: translate(-50%, -50%); opacity: .05; }
+.L-edital .head { position: absolute; top: 7cqmin; left: 10cqmin; right: 10cqmin; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.L-edital .head .logo { --ls: 14; margin: 0 0 1.4cqmin; }
+.L-edital .head-t span { display: block; font-size: 2.1cqmin; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.L-edital .head-t b { display: block; font-family: 'Cinzel', serif; font-size: 5.4cqmin; letter-spacing: .28em; text-transform: uppercase; color: var(--c1); line-height: 1.1; margin: .3cqmin 0 .5cqmin; padding-left: .28em; }
+.L-edital > .fit { position: absolute; top: 35cqmin; bottom: 10cqmin; left: 11cqmin; right: 11cqmin; width: auto; }
+.L-edital .ed-t { text-align: center; padding-top: calc(2cqmin * var(--k)); border-top: .25cqmin solid var(--c3); }
+.L-edital .t-title { font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: .3em; padding-left: .3em; color: var(--c1); }
+.L-edital .t-sub { --ss: 3; color: var(--c2); }
+.L-edital .t-msg { text-align: justify; hyphens: auto; line-height: 1.65; margin-top: calc(5cqmin * var(--k)); }
+.L-edital .ed-fim { display: flex; flex-direction: column; align-items: center; margin-top: calc(6cqmin * var(--k)); text-align: center; }
+.L-edital .ed-fim .t-info { margin: 0; text-transform: none; letter-spacing: .02em; font-size: calc(3.1cqmin * var(--k) * var(--uk)); color: var(--ink); }
+.L-edital .ed-sig { width: 60%; margin-top: calc(4cqmin * var(--k)); }
+.L-edital .ed-sig .t-sign { font-weight: 600; margin: 0; }
+.L-edital .sig-line { width: 90%; margin: calc(10cqmin * var(--k)) auto 0; border-top: .25cqmin solid var(--ink); }
+.L-edital .qr { margin-top: calc(3cqmin * var(--k)); }
+.L-edital .foot { position: absolute; bottom: 5.4cqmin; left: 10cqmin; right: 10cqmin; text-align: center; font-size: 1.9cqmin; color: var(--muted); letter-spacing: .05em; }
+@container (orientation: landscape) {
+  .L-edital .head { flex-direction: row; justify-content: center; gap: 3cqmin; top: 6.5cqmin; }
+  .L-edital .head .logo { --ls: 13; margin: 0; }
+  .L-edital .head-t { text-align: left; }
+  .L-edital .head-t b { padding-left: 0; }
+  .L-edital > .fit { top: 24cqmin; bottom: 9cqmin; left: 14cqmin; right: 14cqmin; }
+}
+.pb.L-edital .frame i { border-color: #888; }
+
+.poster .t-msg p.linha-mao { height: 1.6em; border-bottom: .2cqmin solid currentColor; opacity: .55; margin: 0 0 .4em; }

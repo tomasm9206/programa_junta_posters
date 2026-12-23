@@ -10,7 +10,7 @@
 
   let ecra = 'inicio';
   let grupo = 'festas';
-  const NOMES_GRUPO = { festas: 'Postal de festas', nacionais: 'Feriado nacional', locais: 'Vila Verde e Cervães', avisos: 'Que aviso quer fazer?' };
+  const NOMES_GRUPO = { festas: 'Postal de festas', nacionais: 'Feriado nacional', locais: 'Vila Verde e Cervães', avisos: 'Que aviso quer fazer?', editais: 'Editais e convocatórias' };
 
   function irPara(nome) {
     ecra = nome;
@@ -18,7 +18,11 @@
     document.body.dataset.ecra = nome;
     if (nome === 'inicio') desenharInicio();
     if (nome === 'escolher') desenharEscolher();
-    if (nome === 'editar') { sincronizar(); desenharEditar(true); }
+    if (nome === 'editar') {
+      $('#s-p-foto').hidden = !A.state.fotoId;
+      $('#s-p-qr').hidden = !(A.state.qr && A.state.qr.ativo);
+      sincronizar(); desenharEditar(true);
+    }
     if (nome === 'terminar') desenharTerminar();
     window.scrollTo(0, 0);
   }
@@ -54,7 +58,31 @@
       A.desenharMini(c.querySelector('.sg-cartaz > div'), { ocasiao: o.id, layout: o.layout, formato: 'a4v', textos: { titulo: fr.titulo, subtitulo: fr.subtitulo, mensagem: fr.mensagem, assinatura: o.assinatura, info: o.info } }, 150);
     });
     if (prox.length) box.insertAdjacentHTML('afterbegin', '<h2 class="sec">📅 Está a chegar</h2>');
+    desenharAniversarios();
     desenharRecentes();
+    if (window.COPIA) {
+      const el = $('#s-copia-info');
+      el.textContent = window.COPIA.precisaCopia() ? '⚠️ ' + window.COPIA.textoUltima() + ' — faça uma agora' : window.COPIA.textoUltima();
+      el.classList.toggle('alerta', window.COPIA.precisaCopia());
+    }
+  }
+  // aniversários dos próximos 14 dias (lista de pessoas)
+  function desenharAniversarios() {
+    const box = $('#s-aniversarios');
+    const ans = window.PESSOAS ? window.PESSOAS.aniversarios(14) : [];
+    box.hidden = !ans.length;
+    if (!ans.length) return;
+    const esc = window.POSTER.esc;
+    const quando = a => a.faltam === 0 ? '<em class="hoje">hoje</em>' : a.faltam === 1 ? 'amanhã' : `${a.data.getDate()} de ${D.MESES[a.data.getMonth()]}`;
+    const semana = ans.filter(a => a.faltam <= 7);
+    box.innerHTML = `<h2 class="sec">🎂 Aniversários</h2>
+      <div class="aniv-cartao">
+        <ul>${ans.slice(0, 8).map((a, i) => `<li><span class="an-q">${quando(a)}</span><b>${esc(a.p.nome)}</b><span class="an-i">${a.idade} anos${a.idade % 10 === 0 ? ' 🎉' : ''}</span><button class="link" data-i="${i}">fazer só este</button></li>`).join('')}</ul>
+        ${ans.length > 8 ? `<p class="hint">… e mais ${ans.length - 8}.</p>` : ''}
+        <button class="btn primary" id="s-aniv-todos">🎂 Fazer ${semana.length > 1 ? `os ${semana.length} postais desta semana` : semana.length === 1 ? 'o postal desta semana' : `os ${ans.length} postais`}</button>
+      </div>`;
+    box.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { A.fazerAniversarios([ans[+b.dataset.i]]); irPara('editar'); }; });
+    $('#s-aniv-todos').onclick = () => { A.fazerAniversarios(semana.length ? semana : ans); irPara('editar'); };
   }
   async function desenharRecentes() {
     const wrap = $('#s-recentes-wrap'), box = $('#s-recentes');
@@ -133,6 +161,7 @@
     let algum = false;
     $$('#s-q-quando .q').forEach(q => { const mostra = !!usa[q.dataset.q]; q.hidden = !mostra; algum = algum || mostra; });
     $('#s-q-quando').hidden = !algum;
+    $('#s-q-titulo').textContent = usa.numero || usa.pontos ? 'Preencha os dados' : 'Quando e onde?';
     $('#s-n-extra').textContent = algum ? '4' : '3';
     $('#s-ficha-aviso').hidden = !A.fichaEmFalta();
     // botões de tamanho e cor
@@ -142,7 +171,7 @@
     $('#s-x-nomes').classList.toggle('on', !!st.comNomes);
     $('#s-x-foto').classList.toggle('on', !!st.fotoId);
     $('#s-x-qr').classList.toggle('on', !!(st.qr && st.qr.ativo));
-    if (st.comNomes) $('#s-p-nomes').hidden = false;
+    $('#s-p-nomes').hidden = !st.comNomes;
     if (document.activeElement !== $('#s-nomes')) $('#s-nomes').value = st.nomes || '';
     $('#s-nomes-conta').textContent = A.contaNomes();
     $('#s-qr-ativo').checked = !!(st.qr && st.qr.ativo);
@@ -179,6 +208,7 @@
     const folha = f.folha && st.folha ? ` · ${f.folha.cols * f.folha.rows} por folha A4` : '';
     $('#s-imp-info').textContent = `${f.nome}${folha} · ${st.modo === 'cor' ? 'a cores' : 'a preto e branco'}` + (nomes.length ? ` · ${nomes.length} postais com nome` : '');
     $('#s-copias-wrap').hidden = !!nomes.length;
+    $('#s-etiquetas').hidden = !nomes.length;
     $('#s-copias').value = st.copias || 1;
     // impressoras
     const imps = await A.listarImpressoras();
@@ -231,11 +261,12 @@
     $('#s-tamanhos').onclick = e => { const b = e.target.closest('button'); if (b) A.setFormato(b.dataset.f); };
     $('#s-cores').onclick = e => { const b = e.target.closest('button'); if (b) A.setModoCor(b.dataset.modo); };
     // extras
-    const painel = id => { ['nomes', 'foto', 'qr'].forEach(n => { if (n !== id) $('#s-p-' + n).hidden = true; }); $('#s-p-' + id).hidden = !$('#s-p-' + id).hidden; };
+    const painel = id => { ['foto', 'qr'].forEach(n => { if (n !== id) $('#s-p-' + n).hidden = true; }); $('#s-p-' + id).hidden = !$('#s-p-' + id).hidden; };
     $('#s-x-nomes').onclick = () => {
-      painel('nomes');
-      if (!$('#s-p-nomes').hidden && !A.state.comNomes) A.ativarNomes(true);
-      if (!$('#s-p-nomes').hidden) $('#s-nomes').focus();
+      ['foto', 'qr'].forEach(n => { $('#s-p-' + n).hidden = true; });
+      if (!A.state.comNomes) A.ativarNomes(true);
+      $('#s-p-nomes').hidden = false;
+      $('#s-nomes').focus();
     };
     $('#s-nomes-off').onclick = () => { A.ativarNomes(false); $('#s-p-nomes').hidden = true; };
     $('#s-nomes').oninput = e => A.setNomes(e.target.value);
@@ -277,6 +308,7 @@
 
   window.SIMPLES = {
     sincronizar,
+    aoMudarPessoas() { if (ativo() && ecra === 'inicio') desenharInicio(); },
     atualizar(tudo) {
       if (!ativo()) return;
       if (ecra === 'editar') { sincronizar(); desenharEditar(tudo); }

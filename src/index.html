@@ -28,6 +28,8 @@
     <button class="btn ghost" data-acao="desfazer" title="Desfazer (Ctrl+Z)">↶</button>
     <button class="btn ghost" data-acao="refazer" title="Refazer (Ctrl+Y)">↷</button>
     <button class="btn ghost" data-acao="ficha" title="Nome do presidente, contactos, morada e horário">🏛️ Dados da Junta</button>
+    <button class="btn ghost" data-acao="pessoas" title="Lista de pessoas: aniversários, nomes e moradas">👥 Pessoas</button>
+    <button class="btn ghost" data-acao="copia" title="Guardar ou repor uma cópia de segurança de tudo">🛟 Cópia</button>
     <button class="btn ghost" id="btn-novo" title="Voltar aos textos originais desta ocasião">↺ Repor textos</button>
     <button class="btn ghost" id="btn-abrir">📂 Abrir</button>
     <button class="btn ghost" id="btn-guardar">💾 Guardar</button>
@@ -47,18 +49,26 @@
       <p class="sub">O que vamos fazer hoje?</p>
 
       <div class="sugestoes" id="s-sugestoes"></div>
+      <div class="aniversarios" id="s-aniversarios" hidden></div>
 
       <h2 class="sec">Ou escolha o tipo</h2>
       <div class="tipos">
         <button class="tipo" data-grupo="festas"><span class="t-ic">🎄</span><b>Postal de festas</b><small>Natal, Ano Novo, Páscoa…</small></button>
         <button class="tipo" data-grupo="nacionais"><span class="t-ic">🇵🇹</span><b>Feriado nacional</b><small>25 de Abril, 10 de Junho…</small></button>
         <button class="tipo" data-grupo="locais"><span class="t-ic">❤️</span><b>Vila Verde e Cervães</b><small>Feriado municipal, festas</small></button>
-        <button class="tipo" data-grupo="avisos"><span class="t-ic">📢</span><b>Aviso</b><small>Encerrado, reunião, obras…</small></button>
+        <button class="tipo" data-grupo="avisos"><span class="t-ic">📢</span><b>Aviso</b><small>Encerrado, obras, eleições…</small></button>
+        <button class="tipo" data-grupo="editais"><span class="t-ic">📜</span><b>Edital</b><small>Editais e convocatórias</small></button>
       </div>
 
       <div id="s-recentes-wrap" hidden>
         <h2 class="sec">Continuar um trabalho <button class="link" data-acao="abrir">📂 Abrir um ficheiro…</button></h2>
         <div class="recentes" id="s-recentes"></div>
+      </div>
+
+      <div class="inicio-rodape">
+        <button class="rodape-btn" data-acao="pessoas"><span>👥</span><b>Pessoas da freguesia</b><small>Aniversários, nomes e moradas</small></button>
+        <button class="rodape-btn" data-acao="copia"><span>🛟</span><b>Cópia de segurança</b><small id="s-copia-info">Guardar tudo num ficheiro</small></button>
+        <button class="rodape-btn" data-acao="ficha"><span>🏛️</span><b>Dados da Junta</b><small>Presidente, contactos, horário</small></button>
       </div>
     </div>
   </section>
@@ -111,7 +121,7 @@
       </div>
 
       <div class="pergunta" id="s-q-quando" hidden>
-        <h3><span class="n">3</span> Quando e onde?</h3>
+        <h3><span class="n">3</span> <span id="s-q-titulo">Quando e onde?</span></h3>
         <div class="q" data-q="data"><label class="lbl" for="s-data">📅 Em que dia?</label><input type="date" id="s-data" data-c="data"></div>
         <div class="q" data-q="dataFim"><label class="lbl" for="s-dataFim">📅 Até que dia?</label><input type="date" id="s-dataFim" data-c="dataFim"></div>
         <div class="grid2">
@@ -119,6 +129,8 @@
           <div class="q" data-q="horaFim"><label class="lbl" for="s-horaFim">🕔 Até às?</label><input type="time" id="s-horaFim" data-c="horaFim"></div>
         </div>
         <div class="q" data-q="local"><label class="lbl" for="s-local">📍 Onde?</label><input id="s-local" data-c="local" placeholder="Ex.: Largo da Igreja"></div>
+        <div class="q" data-q="numero"><label class="lbl" for="s-numero">📜 Número do edital</label><input id="s-numero" data-c="numero" placeholder="Ex.: 7/2027"><div class="hint num-hint"></div></div>
+        <div class="q" data-q="pontos"><label class="lbl" for="s-pontos">📋 Ordem de trabalhos <small>(um ponto por linha; os números põem-se sozinhos)</small></label><textarea id="s-pontos" data-c="pontos" rows="5" spellcheck="true" placeholder="Período de antes da ordem do dia&#10;Aprovação da ata da sessão anterior&#10;Período de intervenção do público"></textarea></div>
       </div>
 
       <div class="pergunta aviso-ficha" id="s-ficha-aviso" hidden>
@@ -137,6 +149,9 @@
           <label class="lbl" for="s-nomes">Escreva um nome por linha (p. ex. os idosos da freguesia):</label>
           <textarea id="s-nomes" rows="6" placeholder="Sr. António Silva&#10;D. Maria da Conceição&#10;Família Pereira" spellcheck="false"></textarea>
           <div class="hint" id="s-nomes-conta"></div>
+          <div class="juntar"><span>Juntar da lista de pessoas:</span>
+            <button class="btn mini" data-juntar="0">Todas</button><button class="btn mini" data-juntar="65">65 anos ou mais</button><button class="btn mini" data-juntar="80">80 anos ou mais</button>
+            <button class="link" data-acao="pessoas">👥 Ver a lista</button></div>
           <button class="btn soft" id="s-nomes-off">Tirar os nomes</button>
         </div>
         <div class="extra-painel" id="s-p-foto" hidden>
@@ -159,7 +174,8 @@
           <button data-f="a4v">📄 Cartaz A4</button>
           <button data-f="a4h">📄 A4 deitado</button>
           <button data-f="a5h">✉️ Postal</button>
-          <button data-f="quad">📱 Redes sociais</button>
+          <button data-f="quad">📱 Facebook</button>
+          <button data-f="story">📲 Estado WhatsApp</button>
         </div>
         <div class="seg grande" id="s-cores">
           <button data-modo="cor">🎨 Cores</button>
@@ -197,6 +213,8 @@
             <button class="link" id="s-imprimir-dialogo">Escolher outras opções de impressão…</button>
           </div>
           <button class="acao" id="s-copiar"><span class="a-ic">📱</span><div><b>Enviar por WhatsApp ou Facebook</b><small>Copia a imagem. Depois é só colar (Ctrl+V) na conversa.</small></div></button>
+          <button class="acao" data-acao="video"><span class="a-ic">🎬</span><div><b>Postal animado (vídeo)</b><small>Com neve, estrelas ou confetes a mexer. Para o WhatsApp e o Facebook.</small></div></button>
+          <button class="acao" data-acao="etiquetas" id="s-etiquetas" hidden><span class="a-ic">🏷️</span><div><b>Etiquetas com as moradas</b><small>Para colar nos envelopes dos postais.</small></div></button>
           <button class="acao" id="s-pdf"><span class="a-ic">📄</span><div><b>Guardar como PDF</b><small>Para enviar por e-mail ou imprimir noutro sítio.</small></div></button>
           <button class="acao" id="s-png"><span class="a-ic">🖼️</span><div><b>Guardar como imagem</b><small>Para pôr no site ou no Facebook.</small></div></button>
           <button class="acao" id="s-guardar"><span class="a-ic">💾</span><div><b>Guardar o trabalho</b><small>Num ficheiro, para abrir noutro computador.</small></div></button>
@@ -267,6 +285,11 @@
       </div>
       <label class="lbl" for="c-local">Local / rua</label>
       <input id="c-local" data-c="local" placeholder="Ex.: Largo da Igreja">
+      <div class="grid2">
+        <div><label class="lbl" for="c-numero">N.º do edital</label><input id="c-numero" data-c="numero" placeholder="7/2027"><div class="hint num-hint"></div></div>
+      </div>
+      <label class="lbl" for="c-pontos">Ordem de trabalhos <span class="muted">(um ponto por linha)</span></label>
+      <textarea id="c-pontos" data-c="pontos" rows="3" spellcheck="true"></textarea>
       <label class="lbl">Inserir no texto <span class="muted">(onde está o cursor)</span></label>
       <div class="chips" id="chips"></div>
       <div class="hint">O que está entre <b>[ ]</b> é preenchido sozinho. Se ficar vazio, aparece <b>________</b> para completar à mão.</div>
@@ -280,7 +303,10 @@
         <label class="lbl" for="nomes">Nomes (um por linha)</label>
         <textarea id="nomes" rows="5" spellcheck="false" placeholder="Sr. António Silva&#10;D. Maria da Conceição"></textarea>
         <div class="hint" id="nomes-conta"></div>
-        <div class="hint">O nome entra onde estiver <b>[nome]</b> no texto. Ao imprimir ou guardar em PDF, sai um postal para cada nome.</div>
+        <div class="juntar"><span>Juntar da lista:</span>
+          <button class="btn mini" data-juntar="0">Todas</button><button class="btn mini" data-juntar="65">65+ anos</button><button class="btn mini" data-juntar="80">80+ anos</button></div>
+        <div class="hint">O nome entra onde estiver <b>[nome]</b> no texto (e a idade em <b>[idade]</b>, se escrever "Nome (90 anos)"). Ao imprimir ou guardar em PDF, sai um postal para cada nome.</div>
+        <button class="btn soft largo" data-acao="etiquetas">🏷️ Etiquetas com as moradas</button>
       </div>
     </section>
 
@@ -337,6 +363,7 @@
         <button class="btn" id="btn-png">🖼️ Guardar imagem</button>
       </div>
       <button class="btn copy" id="btn-copiar">📋 Copiar imagem <span>para colar no WhatsApp / Facebook</span></button>
+      <button class="btn soft largo" data-acao="video">🎬 Postal animado (vídeo)</button>
       <button class="btn soft" id="btn-porta">🚪 Ver como fica na porta</button>
     </section>
   </aside>
@@ -387,6 +414,77 @@
   <p class="hint centro">Tamanho real comparado com uma porta de 2,10 m. Confirme se se lê bem ao longe.</p>
 </dialog>
 
+<!-- ============ PESSOAS DA FREGUESIA ============ -->
+<dialog id="pessoas" class="grande">
+  <div class="dlg-topo">
+    <h2>👥 Pessoas da freguesia</h2>
+    <div class="seg"><button data-aba="lista" class="on">Lista</button><button data-aba="importar">Importar do Excel</button></div>
+    <button class="btn primary" id="pe-fechar">Fechar</button>
+  </div>
+  <p class="hint">Serve para os <b>aniversários</b> (o programa avisa no ecrã inicial), para os <b>postais com nome</b> e para as <b>etiquetas de morada</b>. Estes dados ficam só neste computador.</p>
+  <div id="pe-aba-lista">
+    <div class="pe-barra"><input id="pe-procura" type="search" placeholder="Procurar pelo nome ou morada…"><span id="pe-conta" class="muted"></span>
+      <button class="btn" id="pe-etiquetas">🏷️ Etiquetas</button><button class="btn" id="pe-apagar-tudo">🗑️ Apagar todos</button></div>
+    <div class="pe-tabela"><table><thead><tr><th>Nome</th><th>Nascimento</th><th>Idade</th><th>Morada</th><th></th></tr></thead><tbody id="pe-lista"></tbody></table></div>
+    <div class="pe-form">
+      <input type="hidden" id="pe-id">
+      <div><label class="lbl" for="pe-nome">Nome</label><input id="pe-nome" placeholder="D. Maria da Conceição Silva"></div>
+      <div><label class="lbl" for="pe-nasc">Data de nascimento</label><input id="pe-nasc" type="date"></div>
+      <div class="pe-mor"><label class="lbl" for="pe-morada">Morada <small>(pode ter várias linhas)</small></label><textarea id="pe-morada" rows="2" placeholder="Rua da Igreja, 12&#10;4730-000 Cervães"></textarea></div>
+      <div class="pe-bts"><button class="btn primary" id="pe-guardar">➕ Acrescentar</button><button class="btn" id="pe-cancelar">Limpar</button></div>
+    </div>
+  </div>
+  <div id="pe-aba-importar" hidden>
+    <ol class="ajuda-passos">
+      <li>No Excel, selecione as colunas (por exemplo <b>Nome</b>, <b>Data de nascimento</b>, <b>Morada</b>, <b>Código postal</b>, <b>Localidade</b>), incluindo a linha dos títulos.</li>
+      <li>Carregue em <b>Ctrl+C</b>, clique na caixa em baixo e carregue em <b>Ctrl+V</b>.</li>
+      <li>Carregue em <b>Importar</b>. As pessoas que já estão na lista não são repetidas.</li>
+    </ol>
+    <textarea id="pe-colar" rows="9" placeholder="Cole aqui (Ctrl+V)…" spellcheck="false"></textarea>
+    <div class="dlg-actions"><button class="btn" id="pe-ficheiro">📂 Abrir ficheiro CSV…</button><button class="btn primary" id="pe-importar">⬇️ Importar</button></div>
+    <input type="file" id="pe-file" accept=".csv,.txt,.xlsx,.xls" hidden>
+  </div>
+</dialog>
+
+<!-- ============ ETIQUETAS ============ -->
+<dialog id="etiquetas">
+  <h2>🏷️ Etiquetas de morada</h2>
+  <p class="hint">Para folhas A4 de etiquetas autocolantes. Veja o tamanho na caixa das etiquetas.</p>
+  <label class="lbl">Para quem?</label>
+  <div class="seg"><button data-origem="nomes" id="et-origem-nomes">Os nomes deste postal</button><button data-origem="todas">A lista de pessoas</button></div>
+  <div id="et-idade-wrap"><label class="lbl" for="et-idade">Só quem tem pelo menos</label><select id="et-idade"><option value="0">todas as idades</option><option value="65">65 anos</option><option value="70">70 anos</option><option value="80">80 anos</option></select></div>
+  <label class="lbl" for="et-tipo">Folha de etiquetas</label><select id="et-tipo"></select>
+  <label class="lbl" for="et-inicio">Começar na etiqueta n.º <small>(para aproveitar uma folha já começada)</small></label><input id="et-inicio" type="number" min="1" value="1" class="num">
+  <p id="et-resumo" class="et-resumo"></p>
+  <div class="dlg-actions"><button class="btn" id="et-fechar">Fechar</button><button class="btn" id="et-pdf">📄 Guardar PDF</button><button class="btn primary" id="et-imprimir">🖨️ Imprimir</button></div>
+</dialog>
+
+<!-- ============ CÓPIA DE SEGURANÇA ============ -->
+<dialog id="copia">
+  <h2>🛟 Cópia de segurança</h2>
+  <p>Guarda <b>tudo</b> num só ficheiro: os dados da Junta, as pessoas, as fotografias, os trabalhos, os números dos editais e o logótipo.</p>
+  <p class="hint">Guarde a cópia numa pen ou no e-mail. Se mudar de computador, instale o programa e carregue em <b>Repor uma cópia</b>.</p>
+  <p class="hint" id="copia-info"></p>
+  <div class="dlg-actions"><button class="btn" id="copia-fechar">Fechar</button><button class="btn" id="copia-repor">📂 Repor uma cópia…</button><button class="btn primary" id="copia-guardar">💾 Guardar cópia agora</button></div>
+</dialog>
+
+<!-- ============ POSTAL ANIMADO ============ -->
+<dialog id="video">
+  <h2>🎬 Postal animado</h2>
+  <div class="video-corpo">
+    <div class="video-palco"><canvas id="video-canvas"></canvas></div>
+    <div class="video-op">
+      <label class="lbl">Animação</label>
+      <div class="efeitos" id="video-efeitos"></div>
+      <label class="lbl" for="video-dur">Duração</label>
+      <select id="video-dur"><option value="6">6 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select>
+      <p class="hint">O vídeo fica em formato MP4, que funciona no WhatsApp, no Facebook e no telemóvel. Para enviar: arraste o ficheiro para a conversa, ou use o botão de anexar 📎.</p>
+      <p class="hint" id="video-estado"></p>
+      <div class="dlg-actions"><button class="btn" id="video-fechar">Fechar</button><button class="btn primary" id="video-guardar">💾 Gravar o vídeo</button></div>
+    </div>
+  </div>
+</dialog>
+
 <!-- ============ AJUDA ============ -->
 <dialog id="ajuda">
   <h2>❓ Como usar</h2>
@@ -410,6 +508,10 @@
 <script src="js/poster.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pessoas.js"></script>
+<script src="js/etiquetas.js"></script>
+<script src="js/copia.js"></script>
+<script src="js/video.js"></script>
 <script src="js/simples.js"></script>
 </body>
 </html>

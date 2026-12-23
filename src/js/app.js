@@ -14,6 +14,7 @@
   const GUARDAR_FICHA = 'postais-cervaes:ficha';
   const GUARDAR_MODO = 'postais-cervaes:modo';
   const GUARDAR_IMPRESSORA = 'postais-cervaes:impressora';
+  const GUARDAR_EDITAIS = 'postais-cervaes:editais'; // último número de edital usado em cada ano
 
   /* ---------- Dados da Junta ---------- */
   const CAMPOS_FICHA = ['presidente', 'presidenteAssembleia', 'telefone', 'email', 'morada', 'site', 'horario'];
@@ -28,7 +29,7 @@
       ocasiao: o.id, layout: o.layout, frase: 0,
       formato: 'a4v', modo: 'cor', paleta: 'auto', fonte: 'auto', escala: 100, variacao: 0,
       mostrarLogo: true, margem: true, folha: true, copias: 1,
-      campos: { data: '', dataFim: '', hora: '', horaFim: '', local: '' },
+      campos: { data: '', dataFim: '', hora: '', horaFim: '', local: '', numero: '', pontos: '' },
       qr: { ativo: false, texto: ficha.site || '', legenda: 'Siga-nos no Facebook' },
       fotoId: null, fotoY: 50,
       comNomes: false, nomes: '',
@@ -48,7 +49,18 @@
   const fmt = () => FORMATOS.find(f => f.id === state.formato) || FORMATOS[0];
   const listaNomes = () => (state.nomes || '').split('\n').map(n => n.trim()).filter(Boolean);
   const modoSimples = () => document.body.classList.contains('modo-simples');
-  const comNome = () => state.comNomes ? Object.assign({}, state, { nomeAtual: listaNomes()[0] || '' }) : state;
+  const comNome = () => state.comNomes ? window.POSTER.comPessoa(state, listaNomes()[0] || '') : state;
+
+  /* ---------- numeração dos editais ---------- */
+  function editaisUsados() { try { return JSON.parse(localStorage.getItem(GUARDAR_EDITAIS) || '{}'); } catch (e) { return {}; } }
+  function proximoNumero() { const a = new Date().getFullYear(); return `${(editaisUsados()[a] || 0) + 1}/${a}`; }
+  function lerNumero(t) { const m = /^\s*(\d+)\s*\/\s*(\d{4})\s*$/.exec(t || ''); return m ? { n: +m[1], ano: m[2] } : null; }
+  function numeroUsado(t) { const x = lerNumero(t); return !!x && x.n <= (editaisUsados()[x.ano] || 0); }
+  function registarNumero(t) {
+    const x = lerNumero(t); if (!x) return;
+    const u = editaisUsados();
+    if (x.n > (u[x.ano] || 0)) { u[x.ano] = x.n; localStorage.setItem(GUARDAR_EDITAIS, JSON.stringify(u)); }
+  }
 
   function persist() {
     const copy = Object.assign({}, state);
@@ -121,11 +133,17 @@
     clearTimeout(tRecente);
     tRecente = setTimeout(guardarRecente, 1500);
   }
+  function gravarJa() { // antes de mudar de trabalho, gravar o anterior
+    if (tRecente) { clearTimeout(tRecente); tRecente = null; return guardarRecente(); }
+    return Promise.resolve();
+  }
   async function guardarRecente() {
+    tRecente = null;
     if (!state.trabalhoId || !window.TRABALHOS) return;
     try { await window.TRABALHOS.guardar({ id: state.trabalhoId, state: JSON.parse(instantaneo()) }); } catch (e) { /* ignorar */ }
   }
   async function abrirRecente(rec) {
+    gravarJa();
     state = Object.assign(estadoInicial(rec.state.ocasiao), rec.state, { logo: state.logo, ficha, foto: state.foto });
     if (!OCASIOES.some(o => o.id === state.ocasiao)) state.ocasiao = 'livre';
     await selecionarFoto(state.fotoId, true);
@@ -176,12 +194,25 @@
   }
 
   function escolherOcasiao(id, opts = {}) {
+    if (opts.novo) gravarJa();
     const novo = estadoInicial(id);
     // manter as preferências gerais e os dados já escritos
     ['formato', 'modo', 'escala', 'mostrarLogo', 'margem', 'folha', 'logo', 'ficha', 'campos', 'qr', 'fotoId', 'foto', 'fotoY', 'comNomes', 'nomes', 'copias', 'trabalhoId']
       .forEach(k => { novo[k] = state[k]; });
-    if (opts.novo) novo.trabalhoId = null; // começa um trabalho novo nos recentes
+    if (opts.novo) { // trabalho novo: começa limpo (só ficam o tamanho, as cores e o logótipo)
+      novo.trabalhoId = null;
+      novo.comNomes = false; novo.nomes = '';
+      novo.campos = estadoInicial(id).campos;
+      if (state.foto) URL.revokeObjectURL(state.foto);
+      novo.foto = null; novo.fotoId = null; novo.fotoY = 50; fotoAtual = null;
+      novo.qr = Object.assign({}, state.qr, { ativo: false });
+    }
+    const o = OCASIOES.find(x => x.id === id) || OCASIOES[0];
+    novo.campos = Object.assign({}, novo.campos);
+    if (o.campos) Object.entries(o.campos).forEach(([k, v]) => { if (!novo.campos[k]) novo.campos[k] = v; });
+    if (o.numerado && (!novo.campos.numero || numeroUsado(novo.campos.numero))) novo.campos.numero = proximoNumero();
     state = novo;
+    if (opts.novo) desenharGaleria();
     if (state.comNomes) acrescentarSaudacao();
     state.nomeAtual = listaNomes()[0] || '';
     sincronizarCampos();
@@ -211,7 +242,48 @@
       };
       box.appendChild(el);
     });
+    lembreteAniversarios(box);
   }
+  // lembrete de aniversários (lista de pessoas)
+  function lembreteAniversarios(box) {
+    if (!window.PESSOAS) return;
+    const ans = window.PESSOAS.aniversarios(7);
+    if (!ans.length) return;
+    const el = document.createElement('div');
+    el.className = 'lembrete aniv';
+    const nomes = ans.slice(0, 3).map(a => `${a.p.nome} (${a.idade}, ${a.faltam === 0 ? 'hoje' : a.faltam === 1 ? 'amanhã' : 'daqui a ' + a.faltam + ' dias'})`).join(', ');
+    el.innerHTML = `<span class="lb-ic">🎂</span><span class="lb-t">Aniversários: ${window.POSTER.esc(nomes)}${ans.length > 3 ? ` e mais ${ans.length - 3}` : ''}</span>
+      <button class="btn mini primary" data-a="aniv">Fazer ${ans.length === 1 ? 'o postal' : 'os ' + ans.length + ' postais'}</button>`;
+    el.querySelector('[data-a=aniv]').onclick = () => fazerAniversarios(ans);
+    box.appendChild(el);
+  }
+  // postais de aniversário para uma lista [{ p, idade }]
+  function fazerAniversarios(lista) {
+    escolherOcasiao('aniversario', { novo: true });
+    state.comNomes = true;
+    state.nomes = lista.map(x => window.PESSOAS.linhaComIdade(x.p, x.idade)).join('\n');
+    aplicarFrase(lista.every(x => x.idade >= 100) ? 2 : 1);
+    state.nomeAtual = listaNomes()[0] || '';
+    sincronizarCampos(); atualizar(true);
+  }
+  // juntar pessoas da lista aos nomes do postal
+  function juntarPessoas(min) {
+    if (!window.PESSOAS || !window.PESSOAS.todas().length) {
+      toast('A lista de pessoas está vazia. Abra "👥 Pessoas da freguesia" para a preencher.', 4000);
+      window.PESSOAS && window.PESSOAS.abrir();
+      return;
+    }
+    const novos = window.PESSOAS.comIdadeMinima(min).map(p => p.nome);
+    if (!novos.length) { toast(`Não há pessoas com ${min} anos ou mais na lista (ou falta a data de nascimento).`, 4000); return; }
+    const atuais = listaNomes();
+    const vistos = new Set(atuais.map(n => window.POSTER.pessoaDeLinha(n).nome.toLowerCase()));
+    const junta = novos.filter(n => !vistos.has(n.toLowerCase()));
+    if (!state.comNomes) ativarNomes(true);
+    setNomes(atuais.concat(junta).join('\n'));
+    sincronizarCampos(); atualizar(true);
+    toast(`✔ ${junta.length} ${junta.length === 1 ? 'nome juntado' : 'nomes juntados'}` + (novos.length > junta.length ? ` (${novos.length - junta.length} já estavam)` : ''));
+  }
+
   function avisoEncerramento(o) {
     const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
     let d = DADOS.dataOcasiao(o, hoje);
@@ -232,7 +304,7 @@
     $('#paleta').innerHTML = PALETAS.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
     $('#fonte').innerHTML = FONTES.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
     $('#formatos').innerHTML = FORMATOS.map(f => `<button data-f="${f.id}" title="${f.nome} (${f.w}×${f.h} mm)">${f.curto}</button>`).join('');
-    const chips = ['data', 'data fim', 'hora', 'hora fim', 'local', 'nome', 'telefone', 'email', 'morada', 'horário', 'presidente'];
+    const chips = ['data', 'data fim', 'hora', 'hora fim', 'local', 'número', 'pontos', 'nome', 'idade', 'telefone', 'email', 'morada', 'horário', 'presidente'];
     $('#chips').innerHTML = chips.map(c => `<button class="chip" data-t="[${c}]">[${c}]</button>`).join('');
   }
 
@@ -267,6 +339,8 @@
     $('#folha-wrap').style.display = f.folha ? '' : 'none';
     if (f.folha) $('#folha-txt').textContent = `Imprimir ${f.folha.cols * f.folha.rows} postais por folha A4 (com linhas de corte)`;
     avisoFicha();
+    const prox = proximoNumero();
+    document.querySelectorAll('.num-hint').forEach(h => { h.textContent = `O próximo número livre é ${prox}. Fica registado quando imprimir ou guardar.`; });
     if (window.SIMPLES) window.SIMPLES.sincronizar();
   }
   function contaNomes() {
@@ -287,6 +361,7 @@
       data: t.includes('[data]'), dataFim: t.includes('[data fim]'),
       hora: t.includes('[hora]'), horaFim: t.includes('[hora fim]'),
       local: t.includes('[local]'),
+      numero: /\[(número|numero|n\.º)\]/.test(t), pontos: /\[(pontos|ordem de trabalhos)\]/.test(t),
     };
   }
 
@@ -307,7 +382,7 @@
 
   /* ---------- postais com nome ---------- */
   function acrescentarSaudacao() {
-    if (!/\[nome\]/i.test(state.textos.mensagem || '')) state.textos.mensagem = 'Caro(a) [nome],\n' + (state.textos.mensagem || '');
+    if (!/\[nome\]/i.test(Object.values(state.textos).join(' '))) state.textos.mensagem = 'Caro(a) [nome],\n' + (state.textos.mensagem || '');
   }
   function tirarSaudacao() {
     state.textos.mensagem = (state.textos.mensagem || '').replace(/^Caro\(a\) \[nome\],\n/, '');
@@ -389,6 +464,7 @@
     const W = Math.round(H * f.w / f.h);
     box.innerHTML = '';
     Object.entries(LAYOUTS).forEach(([id, L]) => {
+      if (id === 'edital' && !occ().aviso && state.layout !== 'edital') return; // o edital é só para documentos oficiais
       const d = document.createElement('div');
       d.className = 'lay' + (id === state.layout ? ' on' : '');
       d.dataset.id = id;
@@ -409,8 +485,8 @@
     el.dataset.size = `width:${Math.round(H * f.w / f.h)}px;height:${H}px`;
     const base = { logo: state.logo, ficha, mostrarLogo: true, escala: 100, paleta: 'auto', fonte: 'auto', modo: 'cor', campos: {}, qr: {} };
     const s = Object.assign(base, st);
-    if (s.comNomes) s.nomeAtual = (s.nomes || '').split('\n').map(n => n.trim()).filter(Boolean)[0] || '';
-    window.POSTER.build(el, s);
+    const s2 = s.comNomes ? window.POSTER.comPessoa(s, (s.nomes || '').split('\n').map(n => n.trim()).filter(Boolean)[0] || '') : s;
+    window.POSTER.build(el, s2);
   }
 
   let tP, tM;
@@ -614,6 +690,7 @@
         return { ok: true };
       }
       const r = await api.exportar(job);
+      if (r && r.ok && occ().numerado) registarNumero(state.campos && state.campos.numero);
       if (r && r.ok && r.copiado) toast('Imagem copiada ✔ Agora é só colar (Ctrl+V) no WhatsApp ou Facebook.', 4500);
       else if (r && r.ok && r.caminho) toast('Guardado em: ' + r.caminho, 3500);
       else if (r && r.ok) toast('Enviado para a impressora ✔', 3000);
@@ -650,6 +727,7 @@
     try {
       const d = JSON.parse(txt);
       if (!d.estado || !d.estado.textos) throw new Error('ficheiro inválido');
+      gravarJa();
       const est = Object.assign({}, d.estado); delete est.foto; delete est.ficha;
       state = Object.assign(estadoInicial(est.ocasiao), est, { ficha, foto: null, logo: state.logo, trabalhoId: null });
       if (!OCASIOES.some(o => o.id === state.ocasiao)) state.ocasiao = 'livre';
@@ -794,6 +872,7 @@
     document.querySelectorAll('[data-acao=desfazer]').forEach(b => { b.onclick = desfazer; });
     document.querySelectorAll('[data-acao=refazer]').forEach(b => { b.onclick = refazer; });
     document.querySelectorAll('[data-acao=abrir]').forEach(b => { b.onclick = abrirTrabalhoFicheiro; });
+    document.querySelectorAll('[data-juntar]').forEach(b => { b.onclick = () => juntarPessoas(+b.dataset.juntar); });
     $('#btn-modo-simples').onclick = () => mudarModo(true);
     $('#ficha').addEventListener('close', () => { if ($('#ficha').returnValue === 'guardar') guardarFicha(); });
     $('#porta-zoom').oninput = e => $('#porta-cena').style.setProperty('--zoom', e.target.value);
@@ -818,12 +897,14 @@
   /* ---------- API usada pelo modo simples ---------- */
   window.APP = {
     get state() { return state; }, get ficha() { return ficha; },
-    occ, fmt, listaNomes, contaNomes, camposUsados, fichaEmFalta, infoData, iconeOcasiao, quandoTexto,
+    occ, fmt, listaNomes, proximoNumero, contaNomes, camposUsados, fichaEmFalta, infoData, iconeOcasiao, quandoTexto,
     escolherOcasiao, aplicarFrase, mudarFrase, avisoEncerramento, setTexto, setCampo, setQR, setFormato, setModoCor,
     ativarNomes, setNomes, selecionarFoto, adicionarFotos, desenharGaleria,
     desenharEm, desenharMiniaturas, desenharMini, ligarEdicao, atualizar, persist, marcarTrabalho, abrirRecente,
     exportar, listarImpressoras, verNaPorta, abrirFicha, mudarModo, toast, desfazer, refazer, abrirTrabalhoFicheiro, guardarTrabalhoFicheiro,
     get aEditar() { return !!aEditar; },
+    fazerAniversarios, juntarPessoas, gravarJa, estadoParaExportar, nomeFicheiro,
+    aoMudarPessoas() { desenharLembretes(); if (window.SIMPLES) window.SIMPLES.aoMudarPessoas(); },
     setCopias: n => { state.copias = Math.max(1, Math.min(99, n || 1)); persist(); },
     get impressora() { return localStorage.getItem(GUARDAR_IMPRESSORA) || ''; },
     set impressora(v) { localStorage.setItem(GUARDAR_IMPRESSORA, v || ''); },
@@ -842,5 +923,7 @@
   ligarAtualizacoes();
   (state.fotoId ? selecionarFoto(state.fotoId, true) : desenharGaleria()).catch(() => {}).then(() => atualizar(true));
   document.fonts.ready.then(() => atualizar(true));
+  window.addEventListener('load', desenharLembretes); // os aniversários precisam de pessoas.js
+  window.addEventListener('beforeunload', () => { gravarJa(); });
   registarAgora();
 })();

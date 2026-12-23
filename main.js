@@ -114,6 +114,13 @@ ipcMain.handle('exportar', async (_e, job) => {
       await copiarImagem(await win.webContents.capturePage());
       return { ok: true, copiado: true };
     }
+    if (job.devolver) { // imagem PNG devolvida ao programa (para o postal animado)
+      job.modo = 'png';
+      const out = await janelaRender(job);
+      win = out.win;
+      await new Promise(r2 => setTimeout(r2, 400));
+      return { ok: true, png: (await win.webContents.capturePage()).toDataURL() };
+    }
     if (job.modo === 'pdf' || job.modo === 'png') {
       const ext = job.modo;
       const r = await dialog.showSaveDialog(janela, {
@@ -168,6 +175,26 @@ ipcMain.handle('trabalho:guardar', async (_e, dados, nome) => {
   if (r.canceled || !r.filePath) return {};
   fs.writeFileSync(r.filePath, dados, 'utf8');
   return { caminho: r.filePath };
+});
+
+/* ficheiros genéricos: cópia de segurança e vídeo */
+const TIPOS_FICHEIRO = {
+  copia: { titulo: 'Cópia de segurança', filtro: { name: 'Cópia de segurança dos Postais Cervães', extensions: ['postais-copia'] } },
+  video: { titulo: 'Gravar postal animado', filtro: { name: 'Vídeo', extensions: ['mp4', 'webm'] } },
+};
+ipcMain.handle('ficheiro:guardar', async (_e, tipo, nome, dados) => {
+  const t = TIPOS_FICHEIRO[tipo]; if (!t) return {};
+  const r = await dialog.showSaveDialog(janela, { title: t.titulo, defaultPath: path.join(app.getPath('documents'), nome), filters: [t.filtro] });
+  if (r.canceled || !r.filePath) return {};
+  fs.writeFileSync(r.filePath, typeof dados === 'string' ? dados : Buffer.from(dados));
+  shell.showItemInFolder(r.filePath);
+  return { caminho: r.filePath };
+});
+ipcMain.handle('ficheiro:abrir', async (_e, tipo) => {
+  const t = TIPOS_FICHEIRO[tipo]; if (!t) return null;
+  const r = await dialog.showOpenDialog(janela, { title: t.titulo, properties: ['openFile'], filters: [t.filtro] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  return fs.readFileSync(r.filePaths[0], 'utf8');
 });
 
 ipcMain.handle('trabalho:abrir', async () => {

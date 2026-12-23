@@ -4,6 +4,18 @@ Programa para Windows que cria **postais, cartazes e avisos** da **Junta de Freg
 
 ![Brasão](src/assets/icon-64.png)
 
+## Novidades da versão 1.3: mais útil no dia a dia
+
+- **📜 Editais e convocatórias numerados**: modelo oficial próprio, com o número seguinte posto sozinho (ex.: *Edital n.º 3/2027*) e a ordem de trabalhos numerada automaticamente. O número fica registado quando imprime ou guarda.
+- **👥 Pessoas da freguesia**: lista com nome, data de nascimento e morada. Pode **colar diretamente do Excel** ou abrir um ficheiro CSV.
+- **🎂 Aniversários**: o ecrã inicial mostra quem faz anos nos próximos 14 dias e faz os postais de parabéns com um clique (com nome e idade).
+- **🏷️ Etiquetas de morada**: imprime as moradas em folhas de etiquetas autocolantes (3×8, 3×7, 2×7, 2×8), para enviar os postais pelo correio.
+- **Juntar pessoas** aos postais com nome: todas, ou só as com 65 ou 80 anos ou mais.
+- **🎬 Postal animado**: o cartaz em vídeo MP4, com neve, fogo de artifício, corações, confetes, pétalas ou estrelas, para o WhatsApp e o Facebook.
+- **🛟 Cópia de segurança**: guarda tudo (dados da Junta, pessoas, fotografias e trabalhos) num só ficheiro e repõe noutro computador. O programa lembra quando a última cópia tem mais de um mês.
+- **Novos avisos**: limpeza de terrenos, calor extremo, recolha de monos, vacinação de animais, eleições, apoio ao IRS, serviços da Junta, perdidos e achados, trânsito condicionado; e **postal de aniversário**.
+- **Novos tamanhos**: Estado do WhatsApp (vertical, para telemóvel) e cartaz A3.
+
 ## Novidades da versão 1.2: mais simples
 
 - **✨ Modo simples (passo a passo).** O programa abre num ecrã com botões grandes: *"O que vamos fazer hoje?"*. Mostra logo as datas que estão a chegar, com o postal já feito, e os tipos *Postal de festas*, *Feriado nacional*, *Vila Verde e Cervães* e *Aviso*. Depois: escolher o modelo → mudar a frase → *"Está pronto!"* → Imprimir ou Enviar. Quem já conhece o programa pode carregar em **⚙️ Modo completo** para ver todas as opções.
@@ -107,6 +119,10 @@ Estrutura:
 | `main.js` | Janela do programa, impressão, exportação para PDF e PNG |
 | `src/index.html`, `src/js/app.js`, `src/css/app.css` | Interface |
 | `src/js/simples.js` | Modo simples (assistente passo a passo) |
+| `src/js/pessoas.js` | Pessoas da freguesia, aniversários, importação do Excel |
+| `src/js/etiquetas.js` | Etiquetas de morada |
+| `src/js/copia.js` | Cópia de segurança |
+| `src/js/video.js` | Postal animado (vídeo MP4) |
 | `src/js/data.js` | Ocasiões, frases, cores, formatos e calendário (datas móveis) |
 | `src/js/decor.js` | Ilustrações (desenhos vetoriais) |
 | `src/js/poster.js`, `src/css/poster.css` | Os 9 modelos de cartaz, campos automáticos e código QR |
