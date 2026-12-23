@@ -106,6 +106,7 @@ Estrutura:
 |---|---|
 | `main.js` | Janela do programa, impressão, exportação para PDF e PNG |
 | `src/index.html`, `src/js/app.js`, `src/css/app.css` | Interface |
+| `src/js/simples.js` | Modo simples (assistente passo a passo) |
 | `src/js/data.js` | Ocasiões, frases, cores, formatos e calendário (datas móveis) |
 | `src/js/decor.js` | Ilustrações (desenhos vetoriais) |
 | `src/js/poster.js`, `src/css/poster.css` | Os 9 modelos de cartaz, campos automáticos e código QR |
