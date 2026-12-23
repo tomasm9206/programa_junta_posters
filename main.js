@@ -1,5 +1,5 @@
 /* Postais Cervães — processo principal (Electron) */
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -26,7 +26,42 @@ function criarJanela() {
   janela.loadFile(path.join(__dirname, 'src', 'index.html'));
   // links externos abrem no navegador
   janela.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  // corretor ortográfico em português
+  try { janela.webContents.session.setSpellCheckerLanguages(['pt-PT']); } catch (e) { /* Windows usa o corretor do sistema */ }
+  janela.webContents.on('context-menu', (_e, p) => menuContexto(p));
 }
+
+/* Menu do botão direito do rato, em português, com sugestões do corretor */
+function menuContexto(p) {
+  const itens = [];
+  if (p.misspelledWord) {
+    (p.dictionarySuggestions || []).slice(0, 6).forEach(sug =>
+      itens.push({ label: sug, click: () => janela.webContents.replaceMisspelling(sug) }));
+    if (!itens.length) itens.push({ label: '(sem sugestões)', enabled: false });
+    itens.push({ label: 'Adicionar ao dicionário', click: () => janela.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) });
+    itens.push({ type: 'separator' });
+  }
+  const ef = p.editFlags || {};
+  if (p.isEditable) {
+    itens.push({ label: 'Desfazer', role: 'undo', enabled: ef.canUndo });
+    itens.push({ type: 'separator' });
+    itens.push({ label: 'Cortar', role: 'cut', enabled: ef.canCut });
+    itens.push({ label: 'Copiar', role: 'copy', enabled: ef.canCopy });
+    itens.push({ label: 'Colar', role: 'paste', enabled: ef.canPaste });
+    itens.push({ type: 'separator' });
+    itens.push({ label: 'Selecionar tudo', role: 'selectAll' });
+  } else if (p.selectionText) {
+    itens.push({ label: 'Copiar', role: 'copy' });
+  }
+  if (itens.length) Menu.buildFromTemplate(itens).popup({ window: janela });
+}
+
+ipcMain.handle('impressoras', async () => {
+  try {
+    const lista = await janela.webContents.getPrintersAsync();
+    return lista.map(p => ({ nome: p.name, mostrar: p.displayName || p.name }));
+  } catch (e) { return []; }
+});
 
 /* Cria uma janela invisível que desenha o cartaz no tamanho real */
 async function janelaRender(job) {
@@ -107,8 +142,11 @@ ipcMain.handle('exportar', async (_e, job) => {
     win = out.win;
     const pagina = job.folha && job.formato.folha ? job.formato.folha : job.formato;
     const resultado = await new Promise(resolve => {
+      const direto = !!job.direto; // imprimir logo, sem a janela do Windows
       win.webContents.print({
-        silent: false, printBackground: true, color: job.cor !== false,
+        silent: direto, printBackground: true, color: job.cor !== false,
+        copies: Math.max(1, Math.min(99, job.copias || 1)),
+        ...(direto && job.impressora ? { deviceName: job.impressora } : {}),
         margins: { marginType: 'none' },
         landscape: pagina.w > pagina.h,
         pageSize: { width: Math.round(Math.min(pagina.w, pagina.h) * 1000), height: Math.round(Math.max(pagina.w, pagina.h) * 1000) },

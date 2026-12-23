@@ -1,21 +1,27 @@
-/* Galeria de fotografias guardadas no computador (IndexedDB). */
+/* Dados guardados no computador (IndexedDB):
+   - galeria de fotografias
+   - trabalhos recentes (guardados automaticamente) */
 (function () {
   'use strict';
-  const NOME = 'postais-cervaes', LOJA = 'fotos';
+  const NOME = 'postais-cervaes';
   let dbp;
   function db() {
     if (!dbp) dbp = new Promise((res, rej) => {
-      const r = indexedDB.open(NOME, 1);
-      r.onupgradeneeded = () => r.result.createObjectStore(LOJA, { keyPath: 'id' });
+      const r = indexedDB.open(NOME, 2);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('fotos')) d.createObjectStore('fotos', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('trabalhos')) d.createObjectStore('trabalhos', { keyPath: 'id' });
+      };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
     return dbp;
   }
-  async function tx(modo, fn) {
+  async function tx(loja, modo, fn) {
     const d = await db();
     return new Promise((res, rej) => {
-      const t = d.transaction(LOJA, modo), st = t.objectStore(LOJA);
+      const t = d.transaction(loja, modo), st = t.objectStore(loja);
       const r = fn(st);
       t.oncomplete = () => res(r && r.result);
       t.onerror = () => rej(t.error);
@@ -37,20 +43,33 @@
     return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
   }
 
-  /* Acrescenta uma fotografia (File, Blob ou dataURL). Reduz para 2400 px. */
+  /* ---------- fotografias ---------- */
   async function adicionar(origem) {
     const src = typeof origem === 'string' ? origem : blobURL(origem);
     const img = await carregarImagem(src);
     const blob = await canvasBlob(img, 2400, 0.86);
     const mini = await canvasBlob(img, 220, 0.75);
     const rec = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), blob, mini, criado: Date.now() };
-    await tx('readwrite', st => st.put(rec));
+    await tx('fotos', 'readwrite', st => st.put(rec));
     if (typeof origem !== 'string') URL.revokeObjectURL(src);
     return rec;
   }
-  const todas = async () => ((await tx('readonly', st => st.getAll())) || []).sort((a, b) => b.criado - a.criado);
-  const obter = id => tx('readonly', st => st.get(id));
-  const apagar = id => tx('readwrite', st => st.delete(id));
+  const todas = async () => ((await tx('fotos', 'readonly', st => st.getAll())) || []).sort((a, b) => b.criado - a.criado);
+  const obter = id => tx('fotos', 'readonly', st => st.get(id));
+  const apagar = id => tx('fotos', 'readwrite', st => st.delete(id));
 
   window.FOTOS = { adicionar, todas, obter, apagar, blobURL, blobParaDataURL };
+
+  /* ---------- trabalhos recentes ---------- */
+  const MAX = 24;
+  async function guardarTrabalho(rec) {
+    rec.atualizado = Date.now();
+    await tx('trabalhos', 'readwrite', st => st.put(rec));
+    const lista = await listarTrabalhos();
+    for (const velho of lista.slice(MAX)) await tx('trabalhos', 'readwrite', st => st.delete(velho.id));
+  }
+  const listarTrabalhos = async () => ((await tx('trabalhos', 'readonly', st => st.getAll())) || []).sort((a, b) => b.atualizado - a.atualizado);
+  const apagarTrabalho = id => tx('trabalhos', 'readwrite', st => st.delete(id));
+
+  window.TRABALHOS = { guardar: guardarTrabalho, listar: listarTrabalhos, apagar: apagarTrabalho };
 })();

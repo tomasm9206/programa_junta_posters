@@ -12,18 +12,205 @@
 <header class="topbar">
   <img src="assets/brasao.png" class="tb-logo" alt="">
   <div class="tb-title">
-    <b>Postais &amp; Cartazes <small id="versao"></small></b>
+    <b>Postais &amp; Cartazes <small class="versao"></small></b>
     <span>Junta de Freguesia de Cervães</span>
   </div>
-  <div class="tb-actions">
-    <button class="btn ghost" id="btn-ficha" title="Nome do presidente, contactos, morada e horário">🏛️ Dados da Junta</button>
+  <!-- barra do modo simples -->
+  <div class="tb-actions so-simples">
+    <button class="btn ghost" id="s-inicio" title="Voltar ao ecrã inicial">🏠 Início</button>
+    <button class="btn ghost" data-acao="desfazer" title="Desfazer a última alteração (Ctrl+Z)">↶ Desfazer</button>
+    <button class="btn ghost" data-acao="ficha" title="Nome do presidente, contactos, morada e horário">🏛️ Dados da Junta</button>
+    <button class="btn ghost" id="s-ajuda" title="Como usar o programa">❓ Ajuda</button>
+    <button class="btn ghost subtil" id="btn-modo-completo" title="Mostrar todas as opções (para quem já conhece o programa)">⚙️ Modo completo</button>
+  </div>
+  <!-- barra do modo completo -->
+  <div class="tb-actions so-avancado">
+    <button class="btn ghost" data-acao="desfazer" title="Desfazer (Ctrl+Z)">↶</button>
+    <button class="btn ghost" data-acao="refazer" title="Refazer (Ctrl+Y)">↷</button>
+    <button class="btn ghost" data-acao="ficha" title="Nome do presidente, contactos, morada e horário">🏛️ Dados da Junta</button>
     <button class="btn ghost" id="btn-novo" title="Voltar aos textos originais desta ocasião">↺ Repor textos</button>
-    <button class="btn ghost" id="btn-abrir">📂 Abrir trabalho</button>
-    <button class="btn ghost" id="btn-guardar">💾 Guardar trabalho</button>
+    <button class="btn ghost" id="btn-abrir">📂 Abrir</button>
+    <button class="btn ghost" id="btn-guardar">💾 Guardar</button>
+    <button class="btn ghost destaque" id="btn-modo-simples" title="Voltar ao modo simples, passo a passo">✨ Modo simples</button>
   </div>
 </header>
 
-<main class="app">
+<!-- =====================================================
+     MODO SIMPLES (assistente passo a passo)
+     ===================================================== -->
+<main class="simples so-simples" id="simples">
+
+  <!-- ---------- 1. INÍCIO ---------- -->
+  <section class="ecra" id="ecra-inicio">
+    <div class="inicio">
+      <h1 id="s-ola">Bom dia!</h1>
+      <p class="sub">O que vamos fazer hoje?</p>
+
+      <div class="sugestoes" id="s-sugestoes"></div>
+
+      <h2 class="sec">Ou escolha o tipo</h2>
+      <div class="tipos">
+        <button class="tipo" data-grupo="festas"><span class="t-ic">🎄</span><b>Postal de festas</b><small>Natal, Ano Novo, Páscoa…</small></button>
+        <button class="tipo" data-grupo="nacionais"><span class="t-ic">🇵🇹</span><b>Feriado nacional</b><small>25 de Abril, 10 de Junho…</small></button>
+        <button class="tipo" data-grupo="locais"><span class="t-ic">❤️</span><b>Vila Verde e Cervães</b><small>Feriado municipal, festas</small></button>
+        <button class="tipo" data-grupo="avisos"><span class="t-ic">📢</span><b>Aviso</b><small>Encerrado, reunião, obras…</small></button>
+      </div>
+
+      <div id="s-recentes-wrap" hidden>
+        <h2 class="sec">Continuar um trabalho <button class="link" data-acao="abrir">📂 Abrir um ficheiro…</button></h2>
+        <div class="recentes" id="s-recentes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 2. ESCOLHER A OCASIÃO ---------- -->
+  <section class="ecra" id="ecra-escolher" hidden>
+    <div class="escolher">
+      <div class="passo-topo">
+        <button class="btn voltar" data-ir="inicio">← Voltar</button>
+        <h1 id="s-escolher-titulo">Escolha a ocasião</h1>
+      </div>
+      <div class="ocasioes-grandes" id="s-ocasioes"></div>
+    </div>
+  </section>
+
+  <!-- ---------- 3. EDITAR ---------- -->
+  <section class="ecra ecra-editar" id="ecra-editar" hidden>
+    <aside class="perguntas">
+      <div class="passo-topo">
+        <button class="btn voltar" data-ir="escolher">← Voltar</button>
+        <div class="passo-nome"><span id="s-oc-icone"></span><b id="s-oc-nome"></b></div>
+      </div>
+
+      <div class="pergunta">
+        <h3><span class="n">1</span> Escolha o modelo</h3>
+        <div class="modelos" id="s-modelos"></div>
+      </div>
+
+      <div class="pergunta">
+        <h3><span class="n">2</span> O texto</h3>
+        <div class="frase-nav">
+          <button class="btn" id="s-frase-ant" title="Frase anterior">◀</button>
+          <span id="s-frase-n">Frase 1 de 3</span>
+          <button class="btn primary" id="s-frase-seg">Outra frase ▶</button>
+        </div>
+        <p class="dica">✏️ Para mudar uma palavra, <b>clique no texto do cartaz</b> e escreva.</p>
+        <details class="mais">
+          <summary>Escrever nas caixas de texto</summary>
+          <label class="lbl" for="s-titulo">Título</label>
+          <input id="s-titulo" data-campo="titulo" spellcheck="true">
+          <label class="lbl" for="s-subtitulo">Subtítulo</label>
+          <input id="s-subtitulo" data-campo="subtitulo" spellcheck="true">
+          <label class="lbl" for="s-mensagem">Mensagem</label>
+          <textarea id="s-mensagem" data-campo="mensagem" rows="6" spellcheck="true"></textarea>
+          <label class="lbl" for="s-assinatura">Assinatura</label>
+          <input id="s-assinatura" data-campo="assinatura" spellcheck="true">
+          <label class="lbl" for="s-info">Rodapé</label>
+          <input id="s-info" data-campo="info" spellcheck="true">
+        </details>
+      </div>
+
+      <div class="pergunta" id="s-q-quando" hidden>
+        <h3><span class="n">3</span> Quando e onde?</h3>
+        <div class="q" data-q="data"><label class="lbl" for="s-data">📅 Em que dia?</label><input type="date" id="s-data" data-c="data"></div>
+        <div class="q" data-q="dataFim"><label class="lbl" for="s-dataFim">📅 Até que dia?</label><input type="date" id="s-dataFim" data-c="dataFim"></div>
+        <div class="grid2">
+          <div class="q" data-q="hora"><label class="lbl" for="s-hora">🕘 A que horas?</label><input type="time" id="s-hora" data-c="hora"></div>
+          <div class="q" data-q="horaFim"><label class="lbl" for="s-horaFim">🕔 Até às?</label><input type="time" id="s-horaFim" data-c="horaFim"></div>
+        </div>
+        <div class="q" data-q="local"><label class="lbl" for="s-local">📍 Onde?</label><input id="s-local" data-c="local" placeholder="Ex.: Largo da Igreja"></div>
+      </div>
+
+      <div class="pergunta aviso-ficha" id="s-ficha-aviso" hidden>
+        <p>⚠️ Falta o telefone e o nome do presidente.</p>
+        <button class="btn primary" data-acao="ficha">🏛️ Preencher os Dados da Junta</button>
+      </div>
+
+      <div class="pergunta">
+        <h3><span class="n" id="s-n-extra">3</span> Mais opções <small>(não é obrigatório)</small></h3>
+        <div class="extras">
+          <button class="extra" id="s-x-nomes"><span>👥</span>Postal com o nome<br>de cada pessoa</button>
+          <button class="extra" id="s-x-foto"><span>📷</span>Pôr uma<br>fotografia</button>
+          <button class="extra" id="s-x-qr"><span>🔳</span>Código QR<br>(Facebook…)</button>
+        </div>
+        <div class="extra-painel" id="s-p-nomes" hidden>
+          <label class="lbl" for="s-nomes">Escreva um nome por linha (p. ex. os idosos da freguesia):</label>
+          <textarea id="s-nomes" rows="6" placeholder="Sr. António Silva&#10;D. Maria da Conceição&#10;Família Pereira" spellcheck="false"></textarea>
+          <div class="hint" id="s-nomes-conta"></div>
+          <button class="btn soft" id="s-nomes-off">Tirar os nomes</button>
+        </div>
+        <div class="extra-painel" id="s-p-foto" hidden>
+          <div class="galeria" id="s-galeria"></div>
+          <div class="hint">Fica melhor nos modelos <b>Fotografia</b>, Moderno e Destaque.</div>
+        </div>
+        <div class="extra-painel" id="s-p-qr" hidden>
+          <label class="check"><input type="checkbox" id="s-qr-ativo"> Mostrar o código QR</label>
+          <label class="lbl" for="s-qr-texto">Link</label>
+          <input id="s-qr-texto" placeholder="https://www.facebook.com/…">
+          <label class="lbl" for="s-qr-legenda">Texto ao lado</label>
+          <input id="s-qr-legenda">
+        </div>
+      </div>
+    </aside>
+
+    <div class="palco">
+      <div class="palco-barra">
+        <div class="seg grande" id="s-tamanhos">
+          <button data-f="a4v">📄 Cartaz A4</button>
+          <button data-f="a4h">📄 A4 deitado</button>
+          <button data-f="a5h">✉️ Postal</button>
+          <button data-f="quad">📱 Redes sociais</button>
+        </div>
+        <div class="seg grande" id="s-cores">
+          <button data-modo="cor">🎨 Cores</button>
+          <button data-modo="pb">⚫ Preto e branco</button>
+        </div>
+      </div>
+      <div class="palco-cartaz" id="s-palco"><div id="s-preview"></div></div>
+      <div class="hint warn aviso-texto" hidden>A letra ficou pequena porque o texto é comprido. Experimente encurtar a mensagem ou escolher outro modelo.</div>
+      <div class="palco-fundo">
+        <span class="hint centro" id="s-nome-prev"></span>
+        <button class="btn pronto" id="s-pronto">Está pronto! Imprimir ou enviar ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 4. TERMINAR ---------- -->
+  <section class="ecra ecra-terminar" id="ecra-terminar" hidden>
+    <div class="terminar">
+      <div class="passo-topo">
+        <button class="btn voltar" data-ir="editar">← Voltar a alterar</button>
+        <h1>O que quer fazer com ele?</h1>
+      </div>
+      <div class="terminar-corpo">
+        <div class="t-cartaz"><div id="s-final"></div><button class="link" id="s-porta">🚪 Ver como fica na porta</button></div>
+        <div class="acoes">
+          <div class="acao grande">
+            <div class="a-top"><span class="a-ic">🖨️</span><div><b>Imprimir</b><small id="s-imp-info">A4 · a cores</small></div></div>
+            <div class="imp-opcoes">
+              <label id="s-copias-wrap">Cópias
+                <span class="stepper"><button class="btn" id="s-menos">−</button><input id="s-copias" type="number" min="1" max="99" value="1"><button class="btn" id="s-mais">+</button></span>
+              </label>
+              <label id="s-impressora-wrap" hidden>Impressora <select id="s-impressora"></select></label>
+            </div>
+            <button class="btn primary big" id="s-imprimir">🖨️ Imprimir agora</button>
+            <button class="link" id="s-imprimir-dialogo">Escolher outras opções de impressão…</button>
+          </div>
+          <button class="acao" id="s-copiar"><span class="a-ic">📱</span><div><b>Enviar por WhatsApp ou Facebook</b><small>Copia a imagem. Depois é só colar (Ctrl+V) na conversa.</small></div></button>
+          <button class="acao" id="s-pdf"><span class="a-ic">📄</span><div><b>Guardar como PDF</b><small>Para enviar por e-mail ou imprimir noutro sítio.</small></div></button>
+          <button class="acao" id="s-png"><span class="a-ic">🖼️</span><div><b>Guardar como imagem</b><small>Para pôr no site ou no Facebook.</small></div></button>
+          <button class="acao" id="s-guardar"><span class="a-ic">💾</span><div><b>Guardar o trabalho</b><small>Num ficheiro, para abrir noutro computador.</small></div></button>
+          <button class="acao fim" id="s-outro"><span class="a-ic">✨</span><div><b>Fazer outro</b><small>Este fica guardado em "Continuar um trabalho".</small></div></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- =====================================================
+     MODO COMPLETO (todas as opções)
+     ===================================================== -->
+<main class="app so-avancado">
   <!-- ============ OCASIÕES ============ -->
   <aside class="panel left">
     <div class="search"><input id="procura" type="search" placeholder="Procurar ocasião…"></div>
@@ -43,7 +230,8 @@
     <div class="preview-wrap" id="preview-wrap">
       <div id="preview"></div>
     </div>
-    <div class="layouts-title">Escolha o modelo <span>(clique para aplicar)</span></div>
+    <div class="hint warn aviso-texto" hidden>A letra ficou pequena porque o texto é comprido. Experimente encurtar a mensagem ou outro modelo.</div>
+    <div class="layouts-title">Escolha o modelo <span>(clique para aplicar · clique no texto do cartaz para o alterar)</span></div>
     <div class="layouts" id="layouts"></div>
   </section>
 
@@ -82,7 +270,18 @@
       <label class="lbl">Inserir no texto <span class="muted">(onde está o cursor)</span></label>
       <div class="chips" id="chips"></div>
       <div class="hint">O que está entre <b>[ ]</b> é preenchido sozinho. Se ficar vazio, aparece <b>________</b> para completar à mão.</div>
-      <div class="hint warn" id="ficha-aviso" hidden>Ainda não preencheu os <a href="#" id="link-ficha">Dados da Junta</a>: telefone, e-mail e nome do presidente vão aparecer como ________.</div>
+      <div class="hint warn" id="ficha-aviso" hidden>Ainda não preencheu os <a href="#" data-acao="ficha">Dados da Junta</a>: telefone, e-mail e nome do presidente vão aparecer como ________.</div>
+    </section>
+
+    <section class="box">
+      <h3>👥 Postais com nome</h3>
+      <label class="check"><input type="checkbox" id="nomes-ativo"> Um postal para cada pessoa, com o nome dela</label>
+      <div id="nomes-opcoes" hidden>
+        <label class="lbl" for="nomes">Nomes (um por linha)</label>
+        <textarea id="nomes" rows="5" spellcheck="false" placeholder="Sr. António Silva&#10;D. Maria da Conceição"></textarea>
+        <div class="hint" id="nomes-conta"></div>
+        <div class="hint">O nome entra onde estiver <b>[nome]</b> no texto. Ao imprimir ou guardar em PDF, sai um postal para cada nome.</div>
+      </div>
     </section>
 
     <section class="box">
@@ -131,12 +330,14 @@
       <h3>🖨️ Imprimir e partilhar</h3>
       <label class="check"><input type="checkbox" id="margem" checked> Margem branca de 5 mm (recomendado para impressoras normais)</label>
       <label class="check" id="folha-wrap"><input type="checkbox" id="folha" checked> <span id="folha-txt">Vários postais por folha A4 (com linhas de corte)</span></label>
+      <label class="check" id="copias-wrap">Cópias <input type="number" id="copias" min="1" max="99" value="1" class="num"></label>
       <button class="btn primary big" id="btn-imprimir">🖨️ Imprimir</button>
       <div class="row gap">
         <button class="btn" id="btn-pdf">📄 Guardar PDF</button>
         <button class="btn" id="btn-png">🖼️ Guardar imagem</button>
       </div>
       <button class="btn copy" id="btn-copiar">📋 Copiar imagem <span>para colar no WhatsApp / Facebook</span></button>
+      <button class="btn soft" id="btn-porta">🚪 Ver como fica na porta</button>
     </section>
   </aside>
 </main>
@@ -165,6 +366,41 @@
   </form>
 </dialog>
 
+<!-- ============ VER NA PORTA ============ -->
+<dialog id="porta">
+  <div class="porta-topo">
+    <b>🚪 Assim fica o cartaz na porta da Junta</b>
+    <label>Aproximar <input type="range" id="porta-zoom" min="1" max="2.6" step="0.1" value="1"></label>
+    <button class="btn primary" id="porta-fechar">Fechar</button>
+  </div>
+  <div class="porta-cena" id="porta-cena">
+    <div class="parede">
+      <div class="porta-madeira">
+        <div class="almofada a1"></div><div class="almofada a2"></div>
+        <div class="puxador"></div>
+        <div class="placa">JUNTA DE FREGUESIA<br><b>CERVÃES</b></div>
+        <div class="cartaz-colado"><div id="porta-cartaz"></div><i class="fita f1"></i><i class="fita f2"></i></div>
+      </div>
+    </div>
+    <div class="chao"></div>
+  </div>
+  <p class="hint centro">Tamanho real comparado com uma porta de 2,10 m. Confirme se se lê bem ao longe.</p>
+</dialog>
+
+<!-- ============ AJUDA ============ -->
+<dialog id="ajuda">
+  <h2>❓ Como usar</h2>
+  <ol class="ajuda-passos">
+    <li><b>Escolha a ocasião</b> no ecrã inicial. As datas que estão a chegar aparecem em primeiro lugar.</li>
+    <li><b>Escolha o modelo</b> de que mais gosta, à esquerda.</li>
+    <li>Não gosta da frase? Carregue em <b>"Outra frase"</b>. Para mudar uma palavra, <b>clique no texto do próprio cartaz</b> e escreva.</li>
+    <li>Nos avisos, responda às perguntas <b>"Em que dia?"</b>, <b>"A que horas?"</b> e <b>"Onde?"</b>: o texto completa-se sozinho.</li>
+    <li>Carregue em <b>"Está pronto!"</b> e escolha <b>Imprimir</b>, <b>Enviar por WhatsApp</b> ou <b>Guardar</b>.</li>
+  </ol>
+  <p class="hint">Enganou-se? Carregue em <b>↶ Desfazer</b>. Tudo o que faz fica guardado sozinho em <b>"Continuar um trabalho"</b>, no ecrã inicial.</p>
+  <form method="dialog" class="dlg-actions"><button class="btn primary">Percebi</button></form>
+</dialog>
+
 <div class="atualizacao" id="atualizacao" hidden></div>
 <div class="toast" id="toast"></div>
 
@@ -174,5 +410,6 @@
 <script src="js/poster.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/app.js"></script>
+<script src="js/simples.js"></script>
 </body>
 </html>

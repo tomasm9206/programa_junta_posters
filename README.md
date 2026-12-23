@@ -4,6 +4,19 @@ Programa para Windows que cria **postais, cartazes e avisos** da **Junta de Freg
 
 ![Brasão](src/assets/icon-64.png)
 
+## Novidades da versão 1.2: mais simples
+
+- **✨ Modo simples (passo a passo).** O programa abre num ecrã com botões grandes: *"O que vamos fazer hoje?"*. Mostra logo as datas que estão a chegar, com o postal já feito, e os tipos *Postal de festas*, *Feriado nacional*, *Vila Verde e Cervães* e *Aviso*. Depois: escolher o modelo → mudar a frase → *"Está pronto!"* → Imprimir ou Enviar. Quem já conhece o programa pode carregar em **⚙️ Modo completo** para ver todas as opções.
+- **✏️ Escrever diretamente no cartaz.** Basta clicar no título ou na mensagem do cartaz e escrever.
+- **❓ Perguntas simples nos avisos.** *"Em que dia?"*, *"A que horas?"*, *"Onde?"*. Só aparecem as perguntas de que o texto precisa.
+- **↶ Desfazer.** Botão no topo, ou Ctrl+Z.
+- **📂 Continuar um trabalho.** Tudo o que se faz fica guardado sozinho e aparece no ecrã inicial, com a miniatura.
+- **👥 Postais com o nome de cada pessoa.** Escreve-se uma lista de nomes (por exemplo, os idosos da freguesia) e sai um postal para cada um: *"Caro(a) Sr. António Silva, …"*.
+- **🖨️ Imprimir com um clique**, escolhendo o número de cópias e a impressora (o programa lembra-se da última usada).
+- **🚪 Ver como fica na porta.** Mostra o cartaz colado na porta da Junta, à escala real, para confirmar se se lê bem ao longe.
+- **🔤 Corretor ortográfico** em português, com sugestões no botão direito do rato.
+- Aviso quando o texto é comprido demais e a letra fica pequena.
+
 ## Novidades da versão 1.1
 
 - **🏛️ Dados da Junta.** O nome do presidente, o telefone, o e-mail, a morada e o horário são preenchidos uma vez e passam a entrar automaticamente nos avisos (assinatura e rodapé).

@@ -25,6 +25,7 @@
       'hora': hora(c.hora), 'hora fim': hora(c.horaFim), 'local': c.local,
       'presidente': f.presidente, 'telefone': f.telefone, 'email': f.email, 'e-mail': f.email,
       'morada': f.morada, 'horario': f.horario, 'site': f.site, 'hoje': DX(new Date(), { ano: true }),
+      'nome': state.nomeAtual,
     };
   }
   function preencher(texto, state) {
@@ -120,11 +121,12 @@
     return [f.morada, f.telefone && 'Tel. ' + f.telefone, f.email, f.site].filter(Boolean).map(esc).join(' · ');
   }
   const T = ctx => ctx.t;
-  function title(ctx) { return T(ctx).titulo ? `<h1 class="t-title">${rich(T(ctx).titulo)}</h1>` : ''; }
-  function sub(ctx) { return T(ctx).subtitulo ? `<div class="t-sub">${rich(T(ctx).subtitulo)}</div>` : ''; }
-  function msg(ctx) { return T(ctx).mensagem ? `<div class="t-msg">${msgHTML(T(ctx).mensagem)}</div>` : ''; }
-  function sign(ctx) { return T(ctx).assinatura ? `<div class="t-sign">${rich(T(ctx).assinatura)}</div>` : ''; }
-  function info(ctx) { return T(ctx).info ? `<div class="t-info">${rich(T(ctx).info)}</div>` : ''; }
+  // data-edit: permite escrever diretamente no cartaz (pré-visualização)
+  function title(ctx) { return T(ctx).titulo ? `<h1 class="t-title" data-edit="titulo">${rich(T(ctx).titulo)}</h1>` : ''; }
+  function sub(ctx) { return T(ctx).subtitulo ? `<div class="t-sub" data-edit="subtitulo">${rich(T(ctx).subtitulo)}</div>` : ''; }
+  function msg(ctx) { return T(ctx).mensagem ? `<div class="t-msg" data-edit="mensagem">${msgHTML(T(ctx).mensagem)}</div>` : ''; }
+  function sign(ctx) { return T(ctx).assinatura ? `<div class="t-sign" data-edit="assinatura">${rich(T(ctx).assinatura)}</div>` : ''; }
+  function info(ctx) { return T(ctx).info ? `<div class="t-info" data-edit="info">${rich(T(ctx).info)}</div>` : ''; }
   const fit = (inner, cls = '') => `<div class="fit ${cls}"><div class="fit-in">${inner}</div></div>`;
   const divIcon = ctx => (ctx.o.decor && ctx.o.decor.find(k => k !== 'bunting')) || 'sparkle';
 
