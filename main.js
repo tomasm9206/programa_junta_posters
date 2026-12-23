@@ -1,7 +1,13 @@
 /* Postais Cervães — processo principal (Electron) */
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
+
+// calendário, datas e corretor em português de Portugal
+app.commandLine.appendSwitch('lang', 'pt-PT');
+
+let autoUpdater = null;
+try { ({ autoUpdater } = require('electron-updater')); } catch (e) { /* sem atualizações */ }
 
 let janela;
 const jobs = new Map(); // webContents.id -> { job, resolve }
@@ -27,7 +33,7 @@ async function janelaRender(job) {
   const mm2px = mm => Math.round(mm / 25.4 * 96);
   let width, height;
   if (job.modo === 'png') {
-    const longo = 2400; // píxeis no lado maior: ótimo para redes sociais e impressão em casa
+    const longo = job.longo || 2400; // píxeis no lado maior: ótimo para redes sociais e impressão em casa
     const r = job.formato.w / job.formato.h;
     width = r >= 1 ? longo : Math.round(longo * r);
     height = r >= 1 ? Math.round(longo / r) : longo;
@@ -52,12 +58,27 @@ async function janelaRender(job) {
   return { win, width, height };
 }
 
+/* Copia uma imagem para a área de transferência (API nova e antiga do Electron) */
+async function copiarImagem(img) {
+  if (typeof clipboard.writeImage === 'function') return clipboard.writeImage(img);
+  const { ClipboardItem } = require('electron');
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([img.toPNG()], { type: 'image/png' }) })]);
+}
+
 ipcMain.handle('render:get-job', e => (jobs.get(e.sender.id) || {}).job);
 ipcMain.on('render:ready', e => { const j = jobs.get(e.sender.id); if (j) { j.resolve(); jobs.delete(e.sender.id); } });
 
 ipcMain.handle('exportar', async (_e, job) => {
   let win;
   try {
+    if (job.copiar) { // copiar imagem para colar no WhatsApp / Facebook
+      job.modo = 'png';
+      const out = await janelaRender(job);
+      win = out.win;
+      await new Promise(r2 => setTimeout(r2, 400));
+      await copiarImagem(await win.webContents.capturePage());
+      return { ok: true, copiado: true };
+    }
     if (job.modo === 'pdf' || job.modo === 'png') {
       const ext = job.modo;
       const r = await dialog.showSaveDialog(janela, {
@@ -120,9 +141,26 @@ ipcMain.handle('trabalho:abrir', async () => {
   return fs.readFileSync(r.filePaths[0], 'utf8');
 });
 
+/* ---------- atualizações automáticas (GitHub Releases) ---------- */
+ipcMain.handle('app:versao', () => app.getVersion());
+ipcMain.on('app:instalar-atualizacao', () => { if (autoUpdater) autoUpdater.quitAndInstall(); });
+
+function verificarAtualizacoes() {
+  // só na versão instalada (a versão portátil não se atualiza sozinha)
+  if (!autoUpdater || !app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return;
+  const avisar = info => { if (janela && !janela.isDestroyed()) janela.webContents.send('atualizacao', info); };
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('update-available', i => avisar({ estado: 'a-descarregar', versao: i.version }));
+  autoUpdater.on('update-downloaded', i => avisar({ estado: 'pronta', versao: i.version }));
+  autoUpdater.on('error', e => console.log('Atualização não verificada:', e && e.message));
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
 app.whenReady().then(() => {
   app.setAppUserModelId('pt.cervaes.postais');
   criarJanela();
+  setTimeout(verificarAtualizacoes, 4000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) criarJanela(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

@@ -321,6 +321,59 @@
     <path d="M30 64 C30 74 36 82 46 84" ${s(W, 5)} opacity=".6"/>
     <path d="M22 22 L78 90" ${s(C3, 0)}/>`);
 
+  /* ----- Lenço dos Namorados: motivos bordados ----- */
+  const E1 = 'var(--e1)', E2 = 'var(--e2)', E3 = 'var(--e3)', E4 = 'var(--e4)', EK = 'var(--ek)';
+  const ponto = (c, w = 1.6) => `style="fill:none;stroke:${c};stroke-width:${w};stroke-dasharray:${w * 1.6} ${w * 1.1};stroke-linecap:round"`;
+  const HEART = 'M50 88 C30 72 8 58 8 34 C8 19 19 9 32 9 C40 9 46 13 50 21 C54 13 60 9 68 9 C81 9 92 19 92 34 C92 58 70 72 50 88Z';
+  const HEART_IN = 'M50 74 C35 62 20 52 20 36 C20 27 27 21 34 21 C41 21 46 26 50 33 C54 26 59 21 66 21 C73 21 80 27 80 36 C80 52 65 62 50 74Z';
+  I['emb-heart'] = (c = E1) => svg(`<path d="${HEART}" ${f(c)}/><path d="${HEART_IN}" ${ponto('#fff', 2.2)} opacity=".85"/>`);
+  I['emb-flower'] = (c = E2) => {
+    let p = '';
+    for (let i = 0; i < 5; i++) p += `<ellipse cx="50" cy="30" rx="11" ry="17" transform="rotate(${i * 72} 50 50)" ${f(c)}/>`;
+    return svg(`<path d="M50 60 Q48 80 50 98" ${s(E3, 3)}/><path d="M50 84 C38 78 30 82 24 74 C36 72 44 76 50 84Z M50 90 C62 84 70 88 76 80 C64 78 56 82 50 90Z" ${f(E3)}/>
+      <g transform="translate(0 -6)">${p}<circle cx="50" cy="50" r="9" ${f(E4)}/><circle cx="50" cy="50" r="13" ${ponto('#fff', 1.6)} opacity=".7"/></g>`);
+  };
+  I['emb-bird'] = (c = E2) => svg(`
+    <path d="M12 58 C14 40 32 30 50 34 C58 24 70 20 80 26 C74 28 72 32 74 36 L90 40 L76 44 C76 62 60 76 38 74 C26 73 16 68 12 58Z" ${f(c)}/>
+    <path d="M30 50 C40 40 54 40 62 50 C52 50 42 54 36 62 C34 58 32 54 30 50Z" ${f(E4)}/>
+    <circle cx="74" cy="31" r="2.4" fill="#fff"/>
+    <path d="M18 56 C30 66 50 68 66 58" ${ponto('#fff', 1.6)} opacity=".7"/>
+    <path d="M86 42 C92 46 96 52 94 60" ${s(E3, 2.4)}/><ellipse cx="96" cy="52" rx="3" ry="6" transform="rotate(-20 96 52)" ${f(E3)}/>`);
+  I['emb-key'] = (c = EK) => svg(`<circle cx="30" cy="50" r="16" ${s(c, 5)}/><circle cx="30" cy="50" r="6" ${f(E1)}/>
+    <path d="M46 50 H92 M78 50 V64 M88 50 V60" ${s(c, 5)}/>`);
+  I.lenco = () => svg(`
+    <path d="M40 96 C70 110 130 110 160 96" ${s(E3, 3)}/>
+    <path d="M58 104 C52 112 44 112 40 108 C48 104 52 104 58 104Z M142 104 C148 112 156 112 160 108 C152 104 148 104 142 104Z" ${f(E3)}/>
+    <g transform="translate(10 18) scale(.5)">${I['emb-bird']().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+    <g transform="translate(190 18) scale(-.5 .5)">${I['emb-bird']().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+    <g transform="translate(62 4) scale(.76)"><path d="${HEART}" ${f(E1)}/><path d="${HEART_IN}" ${ponto('#fff', 2.4)} opacity=".9"/></g>
+    <g transform="translate(86 40) scale(.28)"><path d="${HEART}" ${f(E4)}/></g>
+    <g transform="translate(54 84) scale(.2)">${I['emb-flower'](E2).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
+    <g transform="translate(126 84) scale(.2)">${I['emb-flower'](E1).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`, '0 0 200 116');
+
+  /* Moldura bordada do lenço: motivos em volta do cartaz.
+     aspect = largura/altura do cartaz; posições em cqmin */
+  function bordado(aspect = 0.707) {
+    const W = aspect >= 1 ? 100 * aspect : 100, H = aspect >= 1 ? 100 : 100 / aspect;
+    const m = 9.5, sp = 10.5, sz = 6.4;
+    const seq = [['emb-heart', E1], ['emb-flower', E2], ['emb-bird', E2], ['emb-flower', E1], ['emb-heart', E1], ['emb-key', EK], ['emb-flower', E4]];
+    let k = 0, html = '';
+    const put = (x, y, size, name, color, flip) => {
+      html += `<i class="em" style="left:${(x - size / 2).toFixed(2)}cqmin;top:${(y - size / 2).toFixed(2)}cqmin;width:${size}cqmin;height:${size}cqmin${flip ? ';transform:scaleX(-1)' : ''}">${icon(name, color)}</i>`;
+    };
+    const edge = (x0, y0, x1, y1, flip) => {
+      const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(len / sp));
+      for (let i = 1; i < n; i++) {
+        const t = i / n, [nm, c] = seq[k++ % seq.length];
+        put(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, sz, nm, c, flip);
+      }
+    };
+    edge(m, m, W - m, m); edge(m, H - m, W - m, H - m, true);
+    edge(m, m, m, H - m); edge(W - m, m, W - m, H - m, true);
+    [[m, m], [W - m, m], [m, H - m], [W - m, H - m]].forEach(([x, y], i) => put(x, y, 9, 'emb-heart', E1, i % 2));
+    return html;
+  }
+
   /* ---------- utilitários ---------- */
   function icon(name, color) {
     const fn = I[name];
@@ -386,5 +439,5 @@
   // divisor ornamental
   const divider = (key) => `<div class="divider"><span class="ln"></span><span class="dv-ic">${icon(key || 'sparkle', 'var(--c3)')}</span><span class="ln"></span></div>`;
 
-  window.DECOR = { icon, scatter, bunting, corner, divider, names: Object.keys(I) };
+  window.DECOR = { icon, scatter, bunting, corner, divider, bordado, names: Object.keys(I) };
 })();

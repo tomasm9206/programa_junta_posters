@@ -49,7 +49,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #preview { box-shadow: 0 10px 30px rgba(20,30,50,.25), 0 2px 6px rgba(20,30,50,.15); border-radius: 2px; }
 .layouts-title { font-weight: 700; font-size: 12px; color: var(--navy); margin-bottom: 6px; }
 .layouts-title span { font-weight: 400; color: var(--muted); }
-.layouts { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; }
+.layouts { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; min-height: 166px; flex: none; }
 .lay { flex: none; border: 2px solid transparent; border-radius: 8px; padding: 4px; background: #fff; cursor: pointer; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 .lay:hover { border-color: #c8d3e6; }
 .lay.on { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(29,59,110,.18); }
@@ -92,3 +92,60 @@ input[type=range] { width: 100%; accent-color: var(--navy); }
 @media (max-width: 1250px) {
   .app { grid-template-columns: 220px 1fr 310px; }
 }
+
+/* ---------- versão 1.1: novos elementos ---------- */
+.tb-title small { font-size: 10px; font-weight: 600; opacity: .7; margin-left: 4px; letter-spacing: .04em; }
+.muted { color: var(--muted); font-weight: 400; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+input[type=date], input[type=time] { width: 100%; padding: 6px 8px; border: 1px solid #d5dae3; border-radius: 7px; background: #fff; }
+.hint.warn { background: #fff7e0; border: 1px solid #f1dc9c; border-radius: 7px; padding: 7px 9px; color: #6b5410; }
+.hint a { color: var(--navy); font-weight: 700; }
+
+/* lembretes do calendário */
+.lembretes { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.lembretes:empty { display: none; }
+.lembrete { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 10px;
+  background: linear-gradient(90deg, #fff8e6, #fff); border: 1px solid #f0dfaa; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.lembrete .lb-ic { font-size: 18px; }
+.lembrete .lb-t { flex: 1; font-size: 12.5px; line-height: 1.25; }
+.lembrete .lb-t small { color: var(--muted); font-size: 11.5px; margin-left: 6px; }
+.lembrete .lb-ic { font-size: 15px; }
+.lb-x { border: 0; background: none; font-size: 18px; line-height: 1; color: #9a8a5a; cursor: pointer; padding: 2px 6px; }
+.btn.mini { padding: 5px 10px; font-size: 11.5px; }
+
+/* etiqueta "faltam X dias" na lista */
+.oc .badge { display: inline-block; font-style: normal; margin-left: 6px; padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 700; background: #e8eef8; color: var(--navy); }
+.oc .badge.hot { background: #fde7c8; color: #9a4b00; }
+
+/* inserir campos */
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { border: 1px dashed #b9c4d8; background: #f5f8fd; color: var(--navy); border-radius: 99px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.chip:hover { background: #e6eefb; border-style: solid; }
+
+/* galeria de fotografias */
+.galeria { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ft { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #eef1f6; padding: 0; }
+.ft img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ft.on { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(29,59,110,.18); }
+.ft.none span, .ft.add span { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.25; }
+.ft.add { border: 2px dashed #c4cddc; background: #fff; }
+.ft.add:hover { border-color: var(--navy); }
+.ft-x { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.ft:hover .ft-x { opacity: 1; }
+
+/* botão copiar */
+.btn.copy { width: 100%; margin-top: 8px; background: #eaf7ee; border-color: #bfe3ca; color: #17603a; }
+.btn.copy:hover { background: #dcf1e3; }
+.btn.copy span { font-weight: 500; font-size: 11px; opacity: .8; }
+
+/* janela Dados da Junta */
+dialog#ficha { border: 0; border-radius: 14px; padding: 0; width: min(560px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+dialog#ficha::backdrop { background: rgba(20,30,50,.45); }
+dialog#ficha form { padding: 20px 22px; }
+dialog#ficha h2 { margin: 0 0 4px; font-size: 17px; color: var(--navy); }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.dlg-actions .btn { padding: 9px 18px; }
+
+/* aviso de atualização */
+.atualizacao { position: fixed; left: 18px; bottom: 18px; z-index: 9; background: #fff; border: 1px solid var(--line); border-left: 4px solid #2e9d5b; padding: 10px 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.atualizacao[hidden] { display: none; }

@@ -7,8 +7,56 @@
   const D = window.DECOR;
 
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const msgHTML = t => String(t || '').split('\n').map(l => l.trim() ? `<p>${rich(l)}</p>` : '<p class="sp"></p>').join('');
+
+  /* ---------- campos automáticos: [data], [hora], [local], [telefone]... ---------- */
+  const VAZIO = '________';
+  const norm = k => k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  function lerData(iso) {
+    if (!iso) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    return y && m && d ? new Date(y, m - 1, d) : null;
+  }
+  const hora = h => h ? h.replace(':', 'h') : '';
+  function valoresCampos(state) {
+    const c = state.campos || {}, f = state.ficha || {};
+    const DX = window.DADOS.dataExtenso;
+    return {
+      'data': DX(lerData(c.data), { semana: true }), 'data fim': DX(lerData(c.dataFim), { semana: true }),
+      'hora': hora(c.hora), 'hora fim': hora(c.horaFim), 'local': c.local,
+      'presidente': f.presidente, 'telefone': f.telefone, 'email': f.email, 'e-mail': f.email,
+      'morada': f.morada, 'horario': f.horario, 'site': f.site, 'hoje': DX(new Date(), { ano: true }),
+    };
+  }
+  function preencher(texto, state) {
+    if (!texto || texto.indexOf('[') < 0) return texto || '';
+    const v = valoresCampos(state);
+    return String(texto).replace(/\[([^\]\n]{2,20})\]/g, (m, k) => {
+      const key = norm(k);
+      if (!(key in v)) return m;
+      return v[key] && String(v[key]).trim() ? v[key] : VAZIO;
+    });
+  }
+  let ESTADO = {}; // estado do cartaz a ser desenhado (para preencher os campos)
+  const rich = t => esc(preencher(t, ESTADO)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const msgHTML = t => preencher(String(t || ''), ESTADO).split('\n').map(l => l.trim() ? `<p>${esc(l).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>` : '<p class="sp"></p>').join('');
+
+  /* ---------- código QR ---------- */
+  const qrCache = new Map();
+  function qrSVG(texto) {
+    if (qrCache.has(texto)) return qrCache.get(texto);
+    let out = '';
+    try {
+      window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
+      const q = window.qrcode(0, 'M');
+      q.addData(texto, 'Byte'); q.make();
+      const n = q.getModuleCount();
+      let d = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+      out = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+    } catch (e) { out = ''; }
+    qrCache.set(texto, out);
+    return out;
+  }
 
   function hexToRgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
   function shade(hex, amt) {
@@ -48,6 +96,29 @@
     if (ctx.o.hero === 'logo') return `<div class="${cls} hero-logo"><img src="${ctx.logo}" alt=""></div>`;
     return `<div class="${cls}">${D.icon(ctx.o.hero)}</div>`;
   }
+  function qr(ctx, cls = '') {
+    const q = ctx.s.qr;
+    if (!q || !q.ativo || !q.texto || !q.texto.trim()) return '';
+    const svg = qrSVG(q.texto.trim());
+    if (!svg) return '';
+    return `<div class="qr ${cls}"><div class="qr-code">${svg}</div>${q.legenda ? `<span>${rich(q.legenda)}</span>` : ''}</div>`;
+  }
+  // fotografia de fundo (quando existe)
+  function foto(ctx, cls = '') {
+    if (!ctx.s.foto) return '';
+    return `<div class="photo ${cls}" style="background-image:url('${ctx.s.foto}');background-position:50% ${ctx.s.fotoY == null ? 50 : ctx.s.fotoY}%"></div>`;
+  }
+  // nome de quem assina (vem dos Dados da Junta)
+  function nomeAssinante(ctx) {
+    const a = (ctx.t.assinatura || '').toLowerCase(), f = ctx.s.ficha || {};
+    if (/assembleia/.test(a)) return f.presidenteAssembleia || '';
+    if (/presidente/.test(a)) return f.presidente || '';
+    return '';
+  }
+  function contactos(ctx) {
+    const f = ctx.s.ficha || {};
+    return [f.morada, f.telefone && 'Tel. ' + f.telefone, f.email, f.site].filter(Boolean).map(esc).join(' · ');
+  }
   const T = ctx => ctx.t;
   function title(ctx) { return T(ctx).titulo ? `<h1 class="t-title">${rich(T(ctx).titulo)}</h1>` : ''; }
   function sub(ctx) { return T(ctx).subtitulo ? `<div class="t-sub">${rich(T(ctx).subtitulo)}</div>` : ''; }
@@ -67,7 +138,7 @@
         ${['tl', 'tr', 'bl', 'br'].map(c => `<div class="corner ${c}">${D.corner()}</div>`).join('')}
         <div class="col">
           <div class="top">${logoImg(ctx)}</div>
-          ${fit(`${title(ctx)}${sub(ctx)}${D.divider(divIcon(ctx))}${msg(ctx)}${sign(ctx)}${info(ctx)}`)}
+          ${fit(`${title(ctx)}${sub(ctx)}${D.divider(divIcon(ctx))}${msg(ctx)}${sign(ctx)}${info(ctx)}${qr(ctx)}`)}
           <div class="bottom">${hero(ctx, 'hero small')}</div>
         </div>`,
     },
@@ -75,35 +146,38 @@
       nome: 'Moderno',
       html: ctx => `
         <div class="band">
+          ${foto(ctx)}
           <div class="bgdecor">${D.scatter(ctx.o.decor.length ? ctx.o.decor : ['sparkle'], ctx.seed, { n: 22, min: 4, max: 10, opacity: [0.14, 0.3], colors: ['var(--on1)'] })}</div>
           ${hero(ctx)}
           ${fit(`${title(ctx)}${sub(ctx)}`, 'fit-head')}
         </div>
         <div class="badge">${logoImg(ctx)}</div>
         <div class="body">
-          ${fit(`${msg(ctx)}${sign(ctx)}${info(ctx)}`)}
+          ${fit(`${msg(ctx)}${sign(ctx)}${info(ctx)}${qr(ctx)}`)}
         </div>
         <div class="stripe"></div>`,
     },
     noite: {
       nome: 'Noite elegante',
       html: ctx => `
+        ${foto(ctx)}
         <div class="bgdecor">${D.scatter(ctx.o.decor.length ? ctx.o.decor : ['sparkle', 'star'], ctx.seed, { n: 30, min: 2, max: 7, opacity: [0.25, 0.7], colors: ['var(--c3)', 'var(--on1)'], avoid: { x0: 16, x1: 84, y0: 34, y1: 90 } })}</div>
         <div class="frame"></div>
         <div class="col">
           <div class="top">${ctx.s.mostrarLogo ? `<div class="logo-disc">${logoImg(ctx)}</div>` : ''}</div>
-          ${fit(`${hero(ctx, 'hero small')}${title(ctx)}${sub(ctx)}${D.divider(divIcon(ctx))}${msg(ctx)}${sign(ctx)}${info(ctx)}`)}
+          ${fit(`${hero(ctx, 'hero small')}${title(ctx)}${sub(ctx)}${D.divider(divIcon(ctx))}${msg(ctx)}${sign(ctx)}${info(ctx)}${qr(ctx)}`)}
         </div>`,
     },
     festivo: {
       nome: 'Festivo',
       html: ctx => `
+        ${foto(ctx)}
         <div class="bgdecor">${D.scatter(ctx.o.decor.length ? ctx.o.decor : ['confetti', 'star'], ctx.seed, { n: 40, min: 4, max: 10, opacity: [0.35, 0.75], colors: ['var(--c3)', 'var(--on1)', 'var(--c2-light)'] })}</div>
         ${D.bunting(14)}
         <div class="card">
           ${hero(ctx, 'hero')}
           ${fit(`${title(ctx)}${sub(ctx)}${D.divider(divIcon(ctx))}${msg(ctx)}${sign(ctx)}`)}
-          <div class="card-foot">${logoImg(ctx)}${info(ctx)}</div>
+          <div class="card-foot">${logoImg(ctx)}${info(ctx)}${qr(ctx, 'qr-mini')}</div>
         </div>`,
     },
     minimal: {
@@ -111,8 +185,8 @@
       html: ctx => `
         <div class="head">${logoImg(ctx)}<div class="head-t"><b>Junta de Freguesia de Cervães</b><span>Concelho de Vila Verde</span></div></div>
         <div class="col">
-          ${hero(ctx)}
-          ${fit(`${title(ctx)}<div class="rule"></div>${sub(ctx)}${msg(ctx)}${sign(ctx)}`)}
+          ${ctx.s.foto ? `<div class="hero photo-frame">${foto(ctx)}</div>` : hero(ctx)}
+          ${fit(`${title(ctx)}<div class="rule"></div>${sub(ctx)}${msg(ctx)}${sign(ctx)}${qr(ctx)}`)}
         </div>
         <div class="foot">${info(ctx)}</div>`,
     },
@@ -122,19 +196,40 @@
         ${ctx.s.mostrarLogo ? `<img class="watermark" src="${ctx.logo}" alt="">` : ''}
         <div class="head">${logoImg(ctx)}<div class="head-t"><b>Junta de Freguesia de Cervães</b><span>Concelho de Vila Verde · Distrito de Braga</span></div></div>
         <div class="rules"><i></i><i></i></div>
-        ${fit(`<div class="ttl">${hero(ctx, 'hero')}${title(ctx)}</div>${sub(ctx)}${msg(ctx)}<div class="sig-wrap">${info(ctx)}${T(ctx).assinatura ? `<div class="sig-line"></div>` : ''}${sign(ctx)}</div>`)}
-        <div class="foot">Junta de Freguesia de Cervães</div>`,
+        ${fit(`<div class="ttl">${hero(ctx, 'hero')}${title(ctx)}</div>${sub(ctx)}${msg(ctx)}<div class="sig-row">${qr(ctx)}<div class="sig-wrap">${info(ctx)}${T(ctx).assinatura ? `<div class="sig-line"></div>` : ''}${sign(ctx)}${nomeAssinante(ctx) ? `<div class="t-sign-name">${esc(nomeAssinante(ctx))}</div>` : ''}</div></div>`)}
+        <div class="foot">${contactos(ctx) ? `<b>Junta de Freguesia de Cervães</b> · ${contactos(ctx)}` : 'Junta de Freguesia de Cervães'}</div>`,
     },
     destaque: {
       nome: 'Destaque',
       html: ctx => `
         <div class="band">
+          ${foto(ctx)}
           <div class="bgdecor">${D.scatter(ctx.o.decor.length ? ctx.o.decor : ['sparkle'], ctx.seed, { n: 14, min: 4, max: 9, opacity: [0.12, 0.25], colors: ['var(--on1)'] })}</div>
           <div class="hero-disc">${hero(ctx)}</div>
           ${fit(`${title(ctx)}${sub(ctx)}`, 'fit-head')}
         </div>
-        <div class="body">${fit(`${msg(ctx)}${sign(ctx)}`)}</div>
-        <div class="foot">${logoImg(ctx)}<div class="foot-t"><b>Junta de Freguesia de Cervães</b>${T(ctx).info ? `<span>${rich(T(ctx).info)}</span>` : ''}</div></div>`,
+        <div class="body">${fit(`${msg(ctx)}${sign(ctx)}${nomeAssinante(ctx) ? `<div class="t-sign-name">${esc(nomeAssinante(ctx))}</div>` : ''}${qr(ctx)}`)}</div>
+        <div class="foot">${logoImg(ctx)}<div class="foot-t"><b>Junta de Freguesia de Cervães</b>${T(ctx).info ? `<span>${rich(T(ctx).info)}</span>` : ''}${contactos(ctx) ? `<span>${contactos(ctx)}</span>` : ''}</div></div>`,
+    },
+    lenco: {
+      nome: 'Lenço dos Namorados', fonte: 'Dancing Script',
+      html: ctx => `
+        <div class="linen"></div>
+        <div class="lace"></div>
+        <div class="stitch"></div>
+        <div class="emb">${D.bordado(ctx.aspect, ctx.seed)}</div>
+        <div class="col">
+          <div class="top">${logoImg(ctx)}</div>
+          ${fit(`<div class="hearts">${D.icon('lenco')}</div>${title(ctx)}${sub(ctx)}${msg(ctx)}${sign(ctx)}${info(ctx)}${qr(ctx)}`)}
+        </div>`,
+    },
+    foto: {
+      nome: 'Fotografia',
+      html: ctx => `
+        ${ctx.s.foto ? foto(ctx, 'full') : `<div class="nophoto"><div class="bgdecor">${D.scatter(ctx.o.decor.length ? ctx.o.decor : ['sparkle'], ctx.seed, { n: 18, min: 4, max: 9, opacity: [0.15, 0.35], colors: ['var(--on1)', 'var(--c3)'] })}</div>${hero(ctx, 'hero big')}</div>`}
+        <div class="shade"></div>
+        ${ctx.s.mostrarLogo ? `<div class="logo-disc">${logoImg(ctx)}</div>` : ''}
+        <div class="text">${fit(`${title(ctx)}${sub(ctx)}${msg(ctx)}${sign(ctx)}${info(ctx)}${qr(ctx)}`)}</div>`,
     },
   };
 
@@ -171,12 +266,16 @@
     const occ = OCASIOES.find(o => o.id === state.ocasiao) || OCASIOES[0];
     const layoutId = opts.layout || state.layout;
     const L = LAYOUTS[layoutId] || LAYOUTS.classico;
+    el.className = 'poster';
+    el.setAttribute('style', el.dataset.size || '');
+    const r = el.getBoundingClientRect();
+    ESTADO = state;
     const ctx = {
-      s: state, o: occ, t: state.textos,
+      s: state, o: occ, t: state.textos, aspect: r.width && r.height ? r.width / r.height : 0.707,
       logo: state.logo || 'assets/brasao.png',
       seed: occ.id + layoutId + (state.variacao || 0),
     };
-    el.className = `poster L-${layoutId} occ-${occ.id}${state.modo === 'pb' ? ' pb' : ''}${occ.aviso ? ' is-aviso' : ''}`;
+    el.className = `poster L-${layoutId} occ-${occ.id}${state.modo === 'pb' ? ' pb' : ''}${occ.aviso ? ' is-aviso' : ''}${state.foto ? ' has-photo' : ''}`;
     el.setAttribute('style', (el.dataset.size || '') + ';' + cssVars(Object.assign({}, state, { layout: layoutId }), occ));
     el.innerHTML = L.html(ctx);
     if (opts.noFit) return;
@@ -185,8 +284,13 @@
 
   function whenReady(el) {
     const imgs = [...el.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; }));
+    // fotografias de fundo (background-image)
+    [...el.querySelectorAll('.photo')].forEach(ph => {
+      const m = /url\(["']?(.*?)["']?\)/.exec(ph.style.backgroundImage || '');
+      if (m) imgs.push(new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = m[1]; }));
+    });
     return Promise.all([document.fonts.ready, ...imgs]);
   }
 
-  window.POSTER = { build, autoFit, whenReady, LAYOUTS, esc };
+  window.POSTER = { build, autoFit, whenReady, LAYOUTS, esc, preencher };
 })();

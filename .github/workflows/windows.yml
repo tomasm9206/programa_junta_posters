@@ -50,8 +50,13 @@ jobs:
           overwrite_files: true
           files: |
             dist/Postais-Cervaes-Instalador-*.exe
+            dist/Postais-Cervaes-Instalador-*.exe.blockmap
             dist/Postais-Cervaes-Portatil-*.exe
+            dist/latest.yml
           body: |
             ## Postais Cervães ${{ steps.versao.outputs.v }}
             - **Postais-Cervaes-Instalador** — instala o programa e cria um atalho no ambiente de trabalho (recomendado).
             - **Postais-Cervaes-Portatil** — abre diretamente, sem instalar (pode ser usado numa pen USB).
+
+            Quem já tem o programa instalado recebe esta versão automaticamente.
+            (Os ficheiros `latest.yml` e `.blockmap` são usados pelas atualizações automáticas; não é preciso descarregá-los.)

@@ -12,10 +12,11 @@
 <header class="topbar">
   <img src="assets/brasao.png" class="tb-logo" alt="">
   <div class="tb-title">
-    <b>Postais &amp; Cartazes</b>
+    <b>Postais &amp; Cartazes <small id="versao"></small></b>
     <span>Junta de Freguesia de Cervães</span>
   </div>
   <div class="tb-actions">
+    <button class="btn ghost" id="btn-ficha" title="Nome do presidente, contactos, morada e horário">🏛️ Dados da Junta</button>
     <button class="btn ghost" id="btn-novo" title="Voltar aos textos originais desta ocasião">↺ Repor textos</button>
     <button class="btn ghost" id="btn-abrir">📂 Abrir trabalho</button>
     <button class="btn ghost" id="btn-guardar">💾 Guardar trabalho</button>
@@ -31,6 +32,7 @@
 
   <!-- ============ PRÉ-VISUALIZAÇÃO ============ -->
   <section class="stage">
+    <div class="lembretes" id="lembretes"></div>
     <div class="stage-bar">
       <div class="seg" id="formatos"></div>
       <div class="seg small" id="modos">
@@ -59,12 +61,28 @@
       <label class="lbl" for="f-subtitulo">Subtítulo</label>
       <input id="f-subtitulo" data-campo="subtitulo">
       <label class="lbl" for="f-mensagem">Mensagem</label>
-      <textarea id="f-mensagem" data-campo="mensagem" rows="7"></textarea>
+      <textarea id="f-mensagem" data-campo="mensagem" rows="7" spellcheck="true"></textarea>
       <div class="hint">Dica: escreva <b>**assim**</b> para pôr palavras a <b>negrito</b>. Linha em branco = espaço.</div>
       <label class="lbl" for="f-assinatura">Assinatura</label>
       <input id="f-assinatura" data-campo="assinatura">
       <label class="lbl" for="f-info">Rodapé / data / local</label>
       <input id="f-info" data-campo="info">
+    </section>
+
+    <section class="box">
+      <h3>📅 Data, hora e local</h3>
+      <div class="grid2">
+        <div><label class="lbl" for="c-data">Data</label><input type="date" id="c-data" data-c="data"></div>
+        <div><label class="lbl" for="c-dataFim">Até (opcional)</label><input type="date" id="c-dataFim" data-c="dataFim"></div>
+        <div><label class="lbl" for="c-hora">Hora</label><input type="time" id="c-hora" data-c="hora"></div>
+        <div><label class="lbl" for="c-horaFim">Até às (opcional)</label><input type="time" id="c-horaFim" data-c="horaFim"></div>
+      </div>
+      <label class="lbl" for="c-local">Local / rua</label>
+      <input id="c-local" data-c="local" placeholder="Ex.: Largo da Igreja">
+      <label class="lbl">Inserir no texto <span class="muted">(onde está o cursor)</span></label>
+      <div class="chips" id="chips"></div>
+      <div class="hint">O que está entre <b>[ ]</b> é preenchido sozinho. Se ficar vazio, aparece <b>________</b> para completar à mão.</div>
+      <div class="hint warn" id="ficha-aviso" hidden>Ainda não preencheu os <a href="#" id="link-ficha">Dados da Junta</a>: telefone, e-mail e nome do presidente vão aparecer como ________.</div>
     </section>
 
     <section class="box">
@@ -87,7 +105,30 @@
     </section>
 
     <section class="box">
-      <h3>🖨️ Imprimir e guardar</h3>
+      <h3>📷 Fotografia de fundo</h3>
+      <div class="galeria" id="galeria"></div>
+      <input type="file" id="foto-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <div id="foto-opcoes" hidden>
+        <label class="lbl" for="fotoY">Mostrar mais <span>em cima ↕ em baixo</span></label>
+        <input type="range" id="fotoY" min="0" max="100" step="5" value="50">
+      </div>
+      <div class="hint">Use fotografias de Cervães: a igreja, a paisagem, as festas… Fica melhor nos modelos <b>Fotografia</b>, Moderno, Festivo, Noite elegante e Destaque.</div>
+    </section>
+
+    <section class="box">
+      <h3>🔳 Código QR</h3>
+      <label class="check"><input type="checkbox" id="qr-ativo"> Mostrar código QR no cartaz</label>
+      <div id="qr-opcoes" hidden>
+        <label class="lbl" for="qr-texto">Link (Facebook, site, mapa, inscrição…)</label>
+        <input id="qr-texto" placeholder="https://www.facebook.com/…">
+        <label class="lbl" for="qr-legenda">Texto ao lado do QR</label>
+        <input id="qr-legenda" placeholder="Ex.: Siga-nos no Facebook">
+        <div class="hint">Quem apontar a câmara do telemóvel ao código abre o link.</div>
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>🖨️ Imprimir e partilhar</h3>
       <label class="check"><input type="checkbox" id="margem" checked> Margem branca de 5 mm (recomendado para impressoras normais)</label>
       <label class="check" id="folha-wrap"><input type="checkbox" id="folha" checked> <span id="folha-txt">Vários postais por folha A4 (com linhas de corte)</span></label>
       <button class="btn primary big" id="btn-imprimir">🖨️ Imprimir</button>
@@ -95,16 +136,43 @@
         <button class="btn" id="btn-pdf">📄 Guardar PDF</button>
         <button class="btn" id="btn-png">🖼️ Guardar imagem</button>
       </div>
-      <div class="hint">A imagem (PNG) é ideal para enviar por WhatsApp, e-mail ou publicar no Facebook.</div>
+      <button class="btn copy" id="btn-copiar">📋 Copiar imagem <span>para colar no WhatsApp / Facebook</span></button>
     </section>
   </aside>
 </main>
 
+<!-- ============ DADOS DA JUNTA ============ -->
+<dialog id="ficha">
+  <form method="dialog" id="ficha-form">
+    <h2>🏛️ Dados da Junta de Freguesia</h2>
+    <p class="hint">Preencha uma vez. Estes dados entram automaticamente nos avisos (assinatura, rodapé e campos como <b>[telefone]</b>).</p>
+    <div class="grid2">
+      <div><label class="lbl" for="fi-presidente">Presidente da Junta</label><input id="fi-presidente" name="presidente" placeholder="Nome completo"></div>
+      <div><label class="lbl" for="fi-presidenteAssembleia">Presidente da Assembleia</label><input id="fi-presidenteAssembleia" name="presidenteAssembleia" placeholder="Nome completo"></div>
+      <div><label class="lbl" for="fi-telefone">Telefone</label><input id="fi-telefone" name="telefone" placeholder="253 …"></div>
+      <div><label class="lbl" for="fi-email">E-mail</label><input id="fi-email" name="email" placeholder="geral@…"></div>
+    </div>
+    <label class="lbl" for="fi-morada">Morada</label>
+    <input id="fi-morada" name="morada" placeholder="Rua …, 4730-… Cervães">
+    <label class="lbl" for="fi-site">Site ou página de Facebook</label>
+    <input id="fi-site" name="site" placeholder="https://…">
+    <label class="lbl" for="fi-horario">Horário de atendimento</label>
+    <textarea id="fi-horario" name="horario" rows="3" placeholder="Segunda a sexta: 9h00 às 12h30"></textarea>
+    <div class="dlg-actions">
+      <button class="btn" value="cancelar" formnovalidate>Cancelar</button>
+      <button class="btn primary" value="guardar" id="ficha-guardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="atualizacao" id="atualizacao" hidden></div>
 <div class="toast" id="toast"></div>
 
+<script src="vendor/qrcode.js"></script>
 <script src="js/data.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/poster.js"></script>
+<script src="js/fotos.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

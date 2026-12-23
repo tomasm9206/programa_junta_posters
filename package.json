@@ -1,7 +1,7 @@
 {
   "name": "postais-cervaes",
   "productName": "Postais Cervães",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Postais, cartazes e avisos da Junta de Freguesia de Cervães",
   "main": "main.js",
   "author": "Junta de Freguesia de Cervães",
@@ -45,14 +45,25 @@
     },
     "portable": {
       "artifactName": "Postais-Cervaes-Portatil-${version}.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tomasm9206",
+        "repo": "programa_junta_posters"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "^45.8.2",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "qrcode-generator": "^2.0.4"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/tomasm9206/programa_junta_posters.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

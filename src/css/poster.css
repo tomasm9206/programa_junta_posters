@@ -205,6 +205,85 @@
   .L-destaque .foot { left: 42%; height: 13cqmin; }
 }
 
+/* ======================= CÓDIGO QR ======================= */
+.poster .qr { display: inline-flex; align-items: center; gap: 2cqmin; margin-top: calc(3cqmin * var(--k)); text-align: left; }
+.poster .qr-code { width: calc(15cqmin * var(--k)); height: calc(15cqmin * var(--k)); flex: none; background: #fff; border-radius: .8cqmin; padding: .4cqmin; box-shadow: 0 0 0 .25cqmin rgba(0,0,0,.12); }
+.poster .qr span { max-width: 26cqmin; font-size: calc(2.5cqmin * var(--k) * var(--uk)); font-weight: 600; line-height: 1.3; color: var(--c1); }
+.poster .qr.qr-mini { margin: 0; }
+.poster .qr.qr-mini .qr-code { width: calc(11cqmin * var(--k)); height: calc(11cqmin * var(--k)); }
+.poster .qr.qr-mini span { max-width: 18cqmin; font-size: calc(2.1cqmin * var(--k)); }
+.L-noite .qr span, .L-foto .qr span { color: var(--on1); }
+.poster .t-sign-name { margin-top: .6cqmin; font-weight: 500; color: var(--ink); font-size: calc(2.9cqmin * var(--k) * var(--uk)); }
+
+/* assinatura do aviso com QR ao lado */
+.L-aviso .sig-row { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4cqmin; margin-top: calc(5cqmin * var(--k)); }
+.L-aviso .sig-row .qr { margin: 0; flex: none; }
+.L-aviso .sig-row .sig-wrap { margin: 0; width: 55%; flex: none; }
+.L-aviso .foot b { font-weight: 700; color: var(--c1); }
+.L-aviso .foot { letter-spacing: .06em; text-transform: none; font-size: 2cqmin; }
+.L-destaque .foot-t span + span { margin-top: .3cqmin; font-size: 2cqmin; }
+
+/* ======================= FOTOGRAFIAS ======================= */
+.poster .photo { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
+.poster .photo::after { content: ''; position: absolute; inset: 0; background: var(--ov, transparent); }
+.L-moderno .band .photo { --ov: linear-gradient(160deg, color-mix(in srgb, var(--c1) 72%, transparent), color-mix(in srgb, var(--c1-deep) 88%, transparent)); }
+.L-destaque .band .photo { --ov: linear-gradient(160deg, color-mix(in srgb, var(--c1) 70%, transparent), color-mix(in srgb, var(--c1-deep) 90%, transparent)); }
+.L-noite > .photo { --ov: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--dark) 55%, transparent), color-mix(in srgb, var(--dark) 92%, transparent) 80%); }
+.L-festivo > .photo { --ov: color-mix(in srgb, var(--c1) 55%, transparent); }
+.has-photo.L-festivo .bgdecor, .has-photo.L-noite .bgdecor { opacity: .55; }
+.has-photo.L-moderno .band .bgdecor, .has-photo.L-destaque .band .bgdecor { display: none; }
+.L-minimal .photo-frame { position: relative; width: auto; height: calc(var(--hs, 36) * 1cqmin); aspect-ratio: 4 / 3; border-radius: 2cqmin; overflow: hidden; box-shadow: 0 0 0 .5cqmin var(--c3), 0 1cqmin 3cqmin rgba(0,0,0,.18); }
+
+/* ======================= MODELO: FOTOGRAFIA ======================= */
+.L-foto { --ts: 13; --on1: #fff; background: var(--dark); }
+.L-foto .photo.full { --ov: none; }
+.L-foto .nophoto { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 25%, var(--c1) 0%, var(--c1-deep) 60%, var(--dark) 100%); }
+.L-foto .nophoto .hero.big { position: absolute; left: 50%; top: 26%; transform: translate(-50%, -50%); --hs: 40; }
+.L-foto .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, transparent 32%, color-mix(in srgb, var(--dark) 70%, transparent) 55%, color-mix(in srgb, var(--dark) 94%, transparent) 100%); }
+.L-foto .logo-disc { position: absolute; top: 5cqmin; left: 5cqmin; width: 19cqmin; height: 19cqmin; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 .6cqmin var(--c3), 0 1cqmin 3cqmin rgba(0,0,0,.35); z-index: 2; }
+.L-foto .logo-disc .logo { --ls: 15; }
+.L-foto .text { position: absolute; left: 8cqmin; right: 8cqmin; bottom: 6cqmin; top: 48%; display: flex; }
+.L-foto .t-title { color: #fff; text-shadow: 0 .4cqmin 2cqmin rgba(0,0,0,.45); }
+.L-foto .t-sub { color: var(--c3-soft); }
+.L-foto .t-msg { color: #fff; opacity: .95; text-shadow: 0 .2cqmin 1cqmin rgba(0,0,0,.4); }
+.L-foto .t-sign { color: var(--c3-soft); }
+.L-foto .t-info { color: #fff; opacity: .75; }
+.L-foto .fit { align-items: flex-end; }
+@container (orientation: landscape) {
+  .L-foto .shade { background: linear-gradient(90deg, color-mix(in srgb, var(--dark) 94%, transparent) 0%, color-mix(in srgb, var(--dark) 75%, transparent) 42%, transparent 72%); }
+  .L-foto .text { top: 6cqmin; bottom: 6cqmin; left: 7cqmin; right: auto; width: 58%; }
+  .L-foto .fit { align-items: center; }
+  .L-foto .logo-disc { left: auto; right: 5cqmin; }
+  .L-foto .nophoto .hero.big { left: 75%; top: 50%; }
+}
+
+/* ======================= MODELO: LENÇO DOS NAMORADOS ======================= */
+.L-lenco { --ts: 13; --paper: #fdfaf3; --e1: var(--c1); --e2: #1f5fa8; --e3: #2e8b3e; --e4: #e6a700; --ek: #222; --mf: 'Dancing Script'; --mst: normal; --ms: 4.4; }
+.L-lenco .linen { position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(120,100,70,.05) 0 .18cqmin, transparent .18cqmin .55cqmin),
+    repeating-linear-gradient(90deg, rgba(120,100,70,.045) 0 .18cqmin, transparent .18cqmin .55cqmin),
+    radial-gradient(ellipse at 50% 45%, #fffdf8 0%, var(--paper) 60%, #f3ecdc 100%); }
+.L-lenco .lace { position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 0, var(--e1) 0 .55cqmin, transparent .62cqmin) 0 .6cqmin / 2.4cqmin 2.4cqmin repeat-x,
+    radial-gradient(circle at 50% 100%, var(--e1) 0 .55cqmin, transparent .62cqmin) 0 calc(100% - .6cqmin) / 2.4cqmin 2.4cqmin repeat-x,
+    radial-gradient(circle at 0 50%, var(--e1) 0 .55cqmin, transparent .62cqmin) .6cqmin 0 / 2.4cqmin 2.4cqmin repeat-y,
+    radial-gradient(circle at 100% 50%, var(--e1) 0 .55cqmin, transparent .62cqmin) calc(100% - .6cqmin) 0 / 2.4cqmin 2.4cqmin repeat-y; }
+.L-lenco .stitch { position: absolute; inset: 3.4cqmin; border: .35cqmin dashed var(--e1); border-radius: .6cqmin; box-shadow: inset 0 0 0 1.4cqmin transparent, inset 0 0 0 1.7cqmin color-mix(in srgb, var(--e2) 55%, transparent); }
+.L-lenco .emb .em { position: absolute; display: block; }
+.L-lenco .col { position: absolute; inset: 16cqmin 16cqmin 15cqmin; display: flex; flex-direction: column; align-items: center; gap: 1.5cqmin; }
+.L-lenco .logo { --ls: 15; }
+.L-lenco .hearts { width: calc(36cqmin * var(--k)); height: calc(21cqmin * var(--k)); margin: 0 auto calc(1.5cqmin * var(--k)); }
+.L-lenco .t-title { color: var(--e1); }
+.L-lenco .t-sub { color: var(--e2); }
+.L-lenco .t-msg { color: #3a2a24; line-height: 1.4; }
+.L-lenco .t-sign { color: var(--e1); }
+@container (orientation: landscape) {
+  .L-lenco .col { flex-direction: row; inset: 15cqmin 15cqmin 14cqmin; gap: 4cqmin; }
+  .L-lenco .logo { --ls: 24; }
+}
+
 /* =========================================================
    PRETO E BRANCO — poupa tinta: fundos brancos, só contornos
    ========================================================= */
@@ -229,4 +308,19 @@
 .poster.pb.L-destaque .foot { background: #fff; border-top-color: #111; }
 @container (orientation: landscape) {
   .poster.pb.L-moderno .band, .poster.pb.L-destaque .band { border-bottom: 0; border-right: .9cqmin solid #111; }
+}
+
+.poster.pb.L-lenco { --e1: #1a1a1a; --e2: #4a4a4a; --e3: #6a6a6a; --e4: #8a8a8a; --ek: #111; }
+.poster.pb.L-lenco .linen { background: #fff; }
+.poster.pb .photo { filter: grayscale(1); }
+.poster.pb.L-moderno .band .photo, .poster.pb.L-destaque .band .photo, .poster.pb.L-noite > .photo, .poster.pb.L-festivo > .photo { --ov: rgba(255,255,255,.78); }
+.poster.pb.L-foto { background: #fff; --on1: #111; }
+.poster.pb.L-foto .nophoto { background: #fff; }
+.poster.pb.L-foto .photo.full { filter: grayscale(1) contrast(1.05); }
+.poster.pb.L-foto .t-title, .poster.pb.L-foto .t-msg { text-shadow: none; }
+.poster.pb.L-foto .shade { background: linear-gradient(180deg, transparent 30%, rgba(255,255,255,.88) 52%, #fff 70%); }
+.poster.pb.L-foto .t-title, .poster.pb.L-foto .t-msg, .poster.pb.L-foto .t-info { color: #111; }
+.poster.pb.L-foto .t-sub, .poster.pb.L-foto .t-sign { color: #444; }
+@container (orientation: landscape) {
+  .poster.pb.L-foto .shade { background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,.9) 50%, transparent 75%); }
 }

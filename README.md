@@ -4,16 +4,27 @@ Programa para Windows que cria **postais, cartazes e avisos** da **Junta de Freg
 
 ![Brasão](src/assets/icon-64.png)
 
+## Novidades da versão 1.1
+
+- **🏛️ Dados da Junta.** O nome do presidente, o telefone, o e-mail, a morada e o horário são preenchidos uma vez e passam a entrar automaticamente nos avisos (assinatura e rodapé).
+- **📅 Data, hora e local.** Escolhe-se a data num calendário e o texto fica escrito por extenso, por exemplo *"1 de janeiro de 2027 (sexta-feira)"*. Já não é preciso escrever `__ de ______`.
+- **🗓️ Calendário inteligente.** O programa avisa quando se aproxima uma data (*"Faltam 2 dias para o Natal"*) e, nos feriados, prepara o **aviso de encerramento** já com a data certa. A Páscoa, o Carnaval, a Sexta-feira Santa e o Corpo de Deus são calculados sozinhos para cada ano.
+- **🔳 Código QR** no cartaz, para o Facebook, o site, um mapa ou uma inscrição.
+- **📋 Copiar imagem**, para colar diretamente no WhatsApp ou no Facebook (Ctrl+V).
+- **❤️ Novo modelo "Lenço dos Namorados"**, com bordados de corações, flores, pombinhas e chaves, inspirado no símbolo de Vila Verde. Também há uma nova ocasião: o **Dia dos Namorados**.
+- **📷 Fotografias de Cervães como fundo**, com o novo modelo **Fotografia**. Também funcionam nos modelos Moderno, Festivo, Noite elegante, Destaque e Minimalista. As fotografias ficam guardadas numa galeria.
+- **⬆️ Atualizações automáticas.** O programa instalado descarrega sozinho as versões novas (ver nota em baixo).
+
 ## O que faz
 
-- **Épocas festivas:** Natal, Boas Festas, Passagem de Ano, Dia de Reis / Janeiras, Carnaval, Páscoa, São Martinho.
+- **Épocas festivas:** Natal, Boas Festas, Passagem de Ano, Dia de Reis / Janeiras, Dia dos Namorados, Carnaval, Páscoa, São Martinho.
 - **Feriados nacionais:** Sexta-feira Santa, 25 de Abril, 1 de Maio, Corpo de Deus, 10 de Junho, 15 de Agosto, 5 de Outubro, 1 de Novembro, 1 de Dezembro, 8 de Dezembro.
 - **Vila Verde e Cervães:** Feriado Municipal de Vila Verde (13 de junho, Santo António), Festa / Romaria da freguesia, mensagem livre.
 - **Avisos da Junta:** aviso geral e editais, serviços encerrados, horário de atendimento, convocatória da Assembleia de Freguesia, convites e eventos, obras e cortes de estrada, cortes de água ou de luz, avisos importantes.
 
 Para cada ocasião:
 
-- **7 modelos:** Clássico, Moderno, Noite elegante, Festivo, Minimalista, Aviso oficial e Destaque.
+- **9 modelos:** Clássico, Moderno, Noite elegante, Festivo, Minimalista, Aviso oficial, Destaque, Lenço dos Namorados e Fotografia.
 - **Frases prontas.** Escolha uma da lista ou carregue em ⟳ para ver a seguinte. Todos os textos podem ser alterados.
 - **Cores ou preto e branco.** O modo preto e branco usa fundos brancos para poupar tinta.
 - **Formatos:** cartaz A4 (vertical ou horizontal), postal A5, postal 15×10 cm e quadrado para redes sociais.
@@ -39,10 +50,18 @@ Para cada ocasião:
 5. Carregue em **Imprimir**, **Guardar PDF** ou **Guardar imagem**.
 
 Dicas:
+- Na primeira vez, preencha os **🏛️ Dados da Junta** (botão no topo).
 - Escreva `**texto**` para pôr palavras a **negrito**.
+- Os campos entre parênteses retos são preenchidos sozinhos: `[data]`, `[data fim]`, `[hora]`, `[hora fim]`, `[local]`, `[telefone]`, `[email]`, `[morada]`, `[horário]`, `[presidente]` e `[hoje]`. Se um campo estiver vazio, aparece `________` para completar à mão. Para os inserir no texto, use os botões em **"Inserir no texto"**.
 - Se a impressora cortar as margens, deixe ativa a opção **"Margem branca de 5 mm"**.
 - Atalhos: `Ctrl+P` imprime e `Ctrl+S` guarda o trabalho.
 - O programa lembra-se do último trabalho quando volta a ser aberto.
+
+## Atualizações automáticas
+
+Quem tem o programa **instalado** (com o Instalador) recebe as versões novas sozinho: quando há uma versão nova, ela é descarregada e o programa mostra o botão **"Reiniciar e atualizar"**. A versão portátil não se atualiza sozinha.
+
+> ⚠️ **Importante:** para as atualizações automáticas funcionarem, o repositório no GitHub tem de ser **público**, porque o programa não tem palavra-passe para ler um repositório privado. O código não tem dados secretos, por isso pode ser tornado público com segurança (Settings → General → Danger Zone → Change visibility). Enquanto for privado, o programa continua a funcionar normalmente, só não se atualiza sozinho.
 
 ## Acrescentar ou alterar frases e ocasiões
 
@@ -74,8 +93,9 @@ Estrutura:
 |---|---|
 | `main.js` | Janela do programa, impressão, exportação para PDF e PNG |
 | `src/index.html`, `src/js/app.js`, `src/css/app.css` | Interface |
-| `src/js/data.js` | Ocasiões, frases, cores e formatos |
+| `src/js/data.js` | Ocasiões, frases, cores, formatos e calendário (datas móveis) |
 | `src/js/decor.js` | Ilustrações (desenhos vetoriais) |
-| `src/js/poster.js`, `src/css/poster.css` | Os 7 modelos de cartaz |
+| `src/js/poster.js`, `src/css/poster.css` | Os 9 modelos de cartaz, campos automáticos e código QR |
+| `src/js/fotos.js` | Galeria de fotografias |
 | `src/render.html`, `src/js/render.js` | Página usada para imprimir e exportar |
 | `src/assets/` | Brasão de Cervães (cores e preto e branco) |
