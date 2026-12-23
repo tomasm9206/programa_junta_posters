@@ -10,7 +10,7 @@
 
   let ecra = 'inicio';
   let grupo = 'festas';
-  const NOMES_GRUPO = { festas: 'Postal de festas', nacionais: 'Feriado nacional', locais: 'Vila Verde e Cervães', avisos: 'Que aviso quer fazer?', editais: 'Editais e convocatórias' };
+  const NOMES_GRUPO = { festas: 'Postal de festas', nacionais: 'Feriado nacional', locais: 'Vila Verde e Cervães', avisos: 'Que aviso quer fazer?', editais: 'Editais e convocatórias', documentos: 'Atestados, declarações e certificados' };
 
   function irPara(nome) {
     ecra = nome;
@@ -161,7 +161,7 @@
     let algum = false;
     $$('#s-q-quando .q').forEach(q => { const mostra = !!usa[q.dataset.q]; q.hidden = !mostra; algum = algum || mostra; });
     $('#s-q-quando').hidden = !algum;
-    $('#s-q-titulo').textContent = usa.numero || usa.pontos ? 'Preencha os dados' : 'Quando e onde?';
+    $('#s-q-titulo').textContent = usa.requerente ? 'Dados do requerente' : usa.numero || usa.pontos ? 'Preencha os dados' : 'Quando e onde?';
     $('#s-n-extra').textContent = algum ? '4' : '3';
     $('#s-ficha-aviso').hidden = !A.fichaEmFalta();
     // botões de tamanho e cor

@@ -29,6 +29,8 @@
     <button class="btn ghost" data-acao="refazer" title="Refazer (Ctrl+Y)">↷</button>
     <button class="btn ghost" data-acao="ficha" title="Nome do presidente, contactos, morada e horário">🏛️ Dados da Junta</button>
     <button class="btn ghost" data-acao="pessoas" title="Lista de pessoas: aniversários, nomes e moradas">👥 Pessoas</button>
+    <button class="btn ghost" data-acao="registo" title="Livro de registo dos editais, atestados e declarações">📒 Registo</button>
+    <button class="btn ghost" data-acao="montra" title="Mostrar os cartazes numa televisão ou ecrã, um a seguir ao outro">📺 Montra</button>
     <button class="btn ghost" data-acao="copia" title="Guardar ou repor uma cópia de segurança de tudo">🛟 Cópia</button>
     <button class="btn ghost" id="btn-novo" title="Voltar aos textos originais desta ocasião">↺ Repor textos</button>
     <button class="btn ghost" id="btn-abrir">📂 Abrir</button>
@@ -58,6 +60,7 @@
         <button class="tipo" data-grupo="locais"><span class="t-ic">❤️</span><b>Vila Verde e Cervães</b><small>Feriado municipal, festas</small></button>
         <button class="tipo" data-grupo="avisos"><span class="t-ic">📢</span><b>Aviso</b><small>Encerrado, obras, eleições…</small></button>
         <button class="tipo" data-grupo="editais"><span class="t-ic">📜</span><b>Edital</b><small>Editais e convocatórias</small></button>
+        <button class="tipo" data-grupo="documentos"><span class="t-ic">📄</span><b>Atestado</b><small>Atestados, declarações, certificados</small></button>
       </div>
 
       <div id="s-recentes-wrap" hidden>
@@ -67,6 +70,8 @@
 
       <div class="inicio-rodape">
         <button class="rodape-btn" data-acao="pessoas"><span>👥</span><b>Pessoas da freguesia</b><small>Aniversários, nomes e moradas</small></button>
+        <button class="rodape-btn" data-acao="montra"><span>📺</span><b>Montra / Televisão</b><small>Mostrar os avisos num ecrã</small></button>
+        <button class="rodape-btn" data-acao="registo"><span>📒</span><b>Livro de registo</b><small>Editais e atestados emitidos</small></button>
         <button class="rodape-btn" data-acao="copia"><span>🛟</span><b>Cópia de segurança</b><small id="s-copia-info">Guardar tudo num ficheiro</small></button>
         <button class="rodape-btn" data-acao="ficha"><span>🏛️</span><b>Dados da Junta</b><small>Presidente, contactos, horário</small></button>
       </div>
@@ -129,7 +134,18 @@
           <div class="q" data-q="horaFim"><label class="lbl" for="s-horaFim">🕔 Até às?</label><input type="time" id="s-horaFim" data-c="horaFim"></div>
         </div>
         <div class="q" data-q="local"><label class="lbl" for="s-local">📍 Onde?</label><input id="s-local" data-c="local" placeholder="Ex.: Largo da Igreja"></div>
-        <div class="q" data-q="numero"><label class="lbl" for="s-numero">📜 Número do edital</label><input id="s-numero" data-c="numero" placeholder="Ex.: 7/2027"><div class="hint num-hint"></div></div>
+        <div class="q" data-q="requerente"><label class="lbl" for="s-requerente">👤 Nome do requerente</label>
+          <select class="sel-pessoa" data-pessoa></select>
+          <input id="s-requerente" data-c="requerente" placeholder="Nome completo"></div>
+        <div class="grid2">
+          <div class="q" data-q="cc"><label class="lbl" for="s-cc">🪪 Cartão de Cidadão n.º</label><input id="s-cc" data-c="cc" placeholder="00000000 0 ZZ0"></div>
+          <div class="q" data-q="nif"><label class="lbl" for="s-nif">🔢 Contribuinte (NIF)</label><input id="s-nif" data-c="nif" inputmode="numeric" placeholder="000000000"></div>
+        </div>
+        <div class="q" data-q="nascimento"><label class="lbl" for="s-nascimento">🎂 Data de nascimento</label><input type="date" id="s-nascimento" data-c="nascimento"></div>
+        <div class="q" data-q="residencia"><label class="lbl" for="s-residencia">🏠 Morada</label><input id="s-residencia" data-c="residencia" placeholder="Ex.: Rua da Igreja, n.º 12, 4730-000 Cervães"></div>
+        <div class="q" data-q="agregado"><label class="lbl" for="s-agregado">👨‍👩‍👧 Pessoas do agregado <small>(uma por linha, com o parentesco)</small></label><textarea id="s-agregado" data-c="agregado" rows="4" placeholder="Maria da Silva (cônjuge)&#10;João Silva (filho)"></textarea></div>
+        <div class="q" data-q="finalidade"><label class="lbl" for="s-finalidade">🎯 Para que serve?</label><input id="s-finalidade" data-c="finalidade" list="finalidades" placeholder="Ex.: Segurança Social"></div>
+        <div class="q" data-q="numero"><label class="lbl" for="s-numero">📜 Número do documento</label><input id="s-numero" data-c="numero" placeholder="Ex.: 7/2027"><div class="hint num-hint"></div></div>
         <div class="q" data-q="pontos"><label class="lbl" for="s-pontos">📋 Ordem de trabalhos <small>(um ponto por linha; os números põem-se sozinhos)</small></label><textarea id="s-pontos" data-c="pontos" rows="5" spellcheck="true" placeholder="Período de antes da ordem do dia&#10;Aprovação da ata da sessão anterior&#10;Período de intervenção do público"></textarea></div>
       </div>
 
@@ -164,6 +180,7 @@
           <input id="s-qr-texto" placeholder="https://www.facebook.com/…">
           <label class="lbl" for="s-qr-legenda">Texto ao lado</label>
           <input id="s-qr-legenda">
+          <button class="btn soft largo" data-qr-contactos>📇 Usar os contactos da Junta <small>(o telemóvel guarda o contacto)</small></button>
         </div>
       </div>
     </aside>
@@ -286,10 +303,23 @@
       <label class="lbl" for="c-local">Local / rua</label>
       <input id="c-local" data-c="local" placeholder="Ex.: Largo da Igreja">
       <div class="grid2">
-        <div><label class="lbl" for="c-numero">N.º do edital</label><input id="c-numero" data-c="numero" placeholder="7/2027"><div class="hint num-hint"></div></div>
+        <div><label class="lbl" for="c-numero">N.º do documento</label><input id="c-numero" data-c="numero" placeholder="7/2027"><div class="hint num-hint"></div></div>
       </div>
       <label class="lbl" for="c-pontos">Ordem de trabalhos <span class="muted">(um ponto por linha)</span></label>
       <textarea id="c-pontos" data-c="pontos" rows="3" spellcheck="true"></textarea>
+      <div id="c-doc" hidden>
+        <h4 class="sub-h">📄 Dados do requerente</h4>
+        <select class="sel-pessoa" data-pessoa></select>
+        <label class="lbl" for="c-requerente">Nome</label><input id="c-requerente" data-c="requerente">
+        <div class="grid2">
+          <div><label class="lbl" for="c-cc">Cartão de Cidadão</label><input id="c-cc" data-c="cc"></div>
+          <div><label class="lbl" for="c-nif">NIF</label><input id="c-nif" data-c="nif" inputmode="numeric"></div>
+          <div><label class="lbl" for="c-nascimento">Nascimento</label><input type="date" id="c-nascimento" data-c="nascimento"></div>
+        </div>
+        <label class="lbl" for="c-residencia">Morada</label><input id="c-residencia" data-c="residencia">
+        <label class="lbl" for="c-agregado">Agregado familiar <span class="muted">(uma pessoa por linha)</span></label><textarea id="c-agregado" data-c="agregado" rows="3"></textarea>
+        <label class="lbl" for="c-finalidade">Finalidade</label><input id="c-finalidade" data-c="finalidade" list="finalidades">
+      </div>
       <label class="lbl">Inserir no texto <span class="muted">(onde está o cursor)</span></label>
       <div class="chips" id="chips"></div>
       <div class="hint">O que está entre <b>[ ]</b> é preenchido sozinho. Se ficar vazio, aparece <b>________</b> para completar à mão.</div>
@@ -349,6 +379,8 @@
         <label class="lbl" for="qr-legenda">Texto ao lado do QR</label>
         <input id="qr-legenda" placeholder="Ex.: Siga-nos no Facebook">
         <div class="hint">Quem apontar a câmara do telemóvel ao código abre o link.</div>
+        <button class="btn soft largo" data-qr-contactos>📇 Usar os contactos da Junta</button>
+        <div class="hint">Com <b>[contactos]</b> no link, o telemóvel guarda o telefone, o e-mail e a morada da Junta.</div>
       </div>
     </section>
 
@@ -459,6 +491,36 @@
   <div class="dlg-actions"><button class="btn" id="et-fechar">Fechar</button><button class="btn" id="et-pdf">📄 Guardar PDF</button><button class="btn primary" id="et-imprimir">🖨️ Imprimir</button></div>
 </dialog>
 
+<datalist id="finalidades">
+  <option value="Segurança Social"><option value="Finanças"><option value="Escola / agrupamento de escolas"><option value="Centro de Saúde"><option value="Banco"><option value="Tribunal"><option value="Câmara Municipal de Vila Verde"><option value="Pensão no estrangeiro"><option value="Caixa Geral de Aposentações"><option value="Serviço de Estrangeiros / AIMA"><option value="Emprego (IEFP)"><option value="Habitação">
+</datalist>
+
+<!-- ============ LIVRO DE REGISTO ============ -->
+<dialog id="registo">
+  <div class="dlg-topo"><h2>📒 Livro de registo</h2>
+    <div class="seg" id="rg-serie"><button data-s="" class="on">Tudo</button><button data-s="atestados">Atestados e declarações</button><button data-s="editais">Editais</button></div>
+    <select id="rg-ano"></select>
+    <button class="btn primary" id="rg-fechar">Fechar</button></div>
+  <p class="muted">Cada edital, atestado ou declaração fica aqui registado quando é impresso ou guardado.</p>
+  <div class="pe-tabela" id="rg-tabela"></div>
+  <div class="dlg-actions"><span class="muted" id="rg-conta"></span><button class="btn" id="rg-excel">📊 Guardar para Excel</button></div>
+</dialog>
+
+<!-- ============ MONTRA / TELEVISÃO ============ -->
+<dialog id="montra">
+  <h2>📺 Montra / Televisão</h2>
+  <p>Ligue uma televisão ou um ecrã ao computador e mostre os cartazes, <b>um a seguir ao outro</b>, com a data e as horas: na montra da Junta, no salão ou nas festas.</p>
+  <label class="lbl">Que cartazes mostrar? <span class="muted">(os trabalhos recentes)</span></label>
+  <div class="mt-lista" id="mt-lista"></div>
+  <div class="grid2">
+    <div><label class="lbl" for="mt-tempo">Cada cartaz fica</label><select id="mt-tempo"><option value="8">8 segundos</option><option value="12" selected>12 segundos</option><option value="20">20 segundos</option><option value="40">40 segundos</option></select></div>
+    <div><label class="lbl">&nbsp;</label><label class="check"><input type="checkbox" id="mt-relogio" checked> Mostrar a data, as horas e o horário da Junta</label></div>
+  </div>
+  <p class="hint">Para sair do ecrã cheio carregue em <b>Esc</b> ou clique no ecrã.</p>
+  <div class="dlg-actions"><button class="btn" id="mt-fechar">Fechar</button><button class="btn primary" id="mt-comecar">▶ Começar</button></div>
+</dialog>
+<div id="montra-ecra" hidden><div class="me-palco"></div><div class="me-barra"><b class="me-hora"></b><span class="me-data"></span><span class="me-junta"></span></div></div>
+
 <!-- ============ CÓPIA DE SEGURANÇA ============ -->
 <dialog id="copia">
   <h2>🛟 Cópia de segurança</h2>
@@ -495,6 +557,7 @@
     <li>Nos avisos, responda às perguntas <b>"Em que dia?"</b>, <b>"A que horas?"</b> e <b>"Onde?"</b>: o texto completa-se sozinho.</li>
     <li>Carregue em <b>"Está pronto!"</b> e escolha <b>Imprimir</b>, <b>Enviar por WhatsApp</b> ou <b>Guardar</b>.</li>
   </ol>
+  <p class="hint">📄 <b>Atestados:</b> escolha a pessoa da lista e o texto preenche-se sozinho; o número segue a ordem e fica no <b>📒 Livro de registo</b>. 📺 <b>Montra:</b> mostra os cartazes numa televisão ligada ao computador.</p>
   <p class="hint">Enganou-se? Carregue em <b>↶ Desfazer</b>. Tudo o que faz fica guardado sozinho em <b>"Continuar um trabalho"</b>, no ecrã inicial.</p>
   <form method="dialog" class="dlg-actions"><button class="btn primary">Percebi</button></form>
 </dialog>
@@ -512,6 +575,8 @@
 <script src="js/etiquetas.js"></script>
 <script src="js/copia.js"></script>
 <script src="js/video.js"></script>
+<script src="js/registo.js"></script>
+<script src="js/montra.js"></script>
 <script src="js/simples.js"></script>
 </body>
 </html>

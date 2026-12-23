@@ -29,7 +29,7 @@
       ocasiao: o.id, layout: o.layout, frase: 0,
       formato: 'a4v', modo: 'cor', paleta: 'auto', fonte: 'auto', escala: 100, variacao: 0,
       mostrarLogo: true, margem: true, folha: true, copias: 1,
-      campos: { data: '', dataFim: '', hora: '', horaFim: '', local: '', numero: '', pontos: '' },
+      campos: { data: '', dataFim: '', hora: '', horaFim: '', local: '', numero: '', pontos: '', requerente: '', cc: '', nif: '', nascimento: '', residencia: '', finalidade: '', agregado: '' },
       qr: { ativo: false, texto: ficha.site || '', legenda: 'Siga-nos no Facebook' },
       fotoId: null, fotoY: 50,
       comNomes: false, nomes: '',
@@ -51,15 +51,55 @@
   const modoSimples = () => document.body.classList.contains('modo-simples');
   const comNome = () => state.comNomes ? window.POSTER.comPessoa(state, listaNomes()[0] || '') : state;
 
-  /* ---------- numeração dos editais ---------- */
-  function editaisUsados() { try { return JSON.parse(localStorage.getItem(GUARDAR_EDITAIS) || '{}'); } catch (e) { return {}; } }
-  function proximoNumero() { const a = new Date().getFullYear(); return `${(editaisUsados()[a] || 0) + 1}/${a}`; }
+  /* ---------- numeração (editais e atestados têm séries próprias, por ano) ---------- */
+  const CHAVE_SERIE = { editais: GUARDAR_EDITAIS, atestados: 'postais-cervaes:atestados' };
+  const serieDe = o => (o && o.numerado === 'atestados' ? 'atestados' : 'editais');
+  const serieAtual = () => serieDe(occ());
+  function editaisUsados(serie = serieAtual()) { try { return JSON.parse(localStorage.getItem(CHAVE_SERIE[serie]) || '{}'); } catch (e) { return {}; } }
+  function proximoNumero(serie = serieAtual()) { const a = new Date().getFullYear(); return `${(editaisUsados(serie)[a] || 0) + 1}/${a}`; }
   function lerNumero(t) { const m = /^\s*(\d+)\s*\/\s*(\d{4})\s*$/.exec(t || ''); return m ? { n: +m[1], ano: m[2] } : null; }
-  function numeroUsado(t) { const x = lerNumero(t); return !!x && x.n <= (editaisUsados()[x.ano] || 0); }
-  function registarNumero(t) {
+  function numeroUsado(t, serie = serieAtual()) { const x = lerNumero(t); return !!x && x.n <= (editaisUsados(serie)[x.ano] || 0); }
+  function registarNumero(t, serie = serieAtual()) {
     const x = lerNumero(t); if (!x) return;
-    const u = editaisUsados();
-    if (x.n > (u[x.ano] || 0)) { u[x.ano] = x.n; localStorage.setItem(GUARDAR_EDITAIS, JSON.stringify(u)); }
+    const u = editaisUsados(serie);
+    if (x.n > (u[x.ano] || 0)) { u[x.ano] = x.n; localStorage.setItem(CHAVE_SERIE[serie], JSON.stringify(u)); }
+  }
+
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- livro de registo dos documentos emitidos ---------- */
+  const GUARDAR_REGISTO = 'postais-cervaes:registo';
+  function registo() { try { return JSON.parse(localStorage.getItem(GUARDAR_REGISTO) || '[]'); } catch (e) { return []; } }
+  function registarDocumento() {
+    const o = occ(), c = state.campos || {};
+    if (!o.numerado || !lerNumero(c.numero)) return;
+    const serie = serieDe(o);
+    const lista = registo().filter(r => !(r.serie === serie && r.numero === c.numero.trim()));
+    lista.push({
+      serie, numero: c.numero.trim(), data: new Date().toISOString(),
+      tipo: window.POSTER.preencher(state.textos.titulo || o.nome, state).replace(/\*\*/g, ''),
+      assunto: o.documento ? (c.requerente || '').trim() : window.POSTER.preencher(state.textos.subtitulo || '', state).replace(/\*\*/g, ''),
+      finalidade: o.documento ? (c.finalidade || '').trim() : '',
+    });
+    try { localStorage.setItem(GUARDAR_REGISTO, JSON.stringify(lista)); } catch (e) { /* ignorar */ }
+  }
+
+  /* preencher os dados do requerente a partir da lista de pessoas */
+  function usarPessoa(id) {
+    const p = window.PESSOAS && window.PESSOAS.todas().find(x => x.id === id);
+    if (!p) return;
+    state.campos = Object.assign({}, state.campos, {
+      requerente: p.nome || '', nascimento: p.nascimento || '',
+      residencia: (p.morada || '').split('\n').map(l => l.trim()).filter(Boolean).join(', '),
+    });
+    marcarTrabalho();
+    sincronizarCampos(); atualizar(false);
+    toast('Dados de ' + p.nome + ' preenchidos ✔');
+  }
+  function opcoesPessoas() {
+    const ps = window.PESSOAS ? window.PESSOAS.todas() : [];
+    if (!ps.length) return '<option value="">(a lista de pessoas está vazia)</option>';
+    return '<option value="">Escolher da lista de pessoas…</option>' + ps.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
   }
 
   function persist() {
@@ -210,7 +250,12 @@
     const o = OCASIOES.find(x => x.id === id) || OCASIOES[0];
     novo.campos = Object.assign({}, novo.campos);
     if (o.campos) Object.entries(o.campos).forEach(([k, v]) => { if (!novo.campos[k]) novo.campos[k] = v; });
-    if (o.numerado && (!novo.campos.numero || numeroUsado(novo.campos.numero))) novo.campos.numero = proximoNumero();
+    if (o.formato && opts.novo && FORMATOS.some(f => f.id === o.formato)) novo.formato = o.formato;
+    if (o.numerado) { // cada série (editais / atestados) tem a sua numeração
+      const serie = serieDe(o);
+      if (!novo.campos.numero || novo.campos.serie !== serie || numeroUsado(novo.campos.numero, serie)) novo.campos.numero = proximoNumero(serie);
+      novo.campos.serie = serie;
+    }
     state = novo;
     if (opts.novo) desenharGaleria();
     if (state.comNomes) acrescentarSaudacao();
@@ -304,7 +349,7 @@
     $('#paleta').innerHTML = PALETAS.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
     $('#fonte').innerHTML = FONTES.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
     $('#formatos').innerHTML = FORMATOS.map(f => `<button data-f="${f.id}" title="${f.nome} (${f.w}×${f.h} mm)">${f.curto}</button>`).join('');
-    const chips = ['data', 'data fim', 'hora', 'hora fim', 'local', 'número', 'pontos', 'nome', 'idade', 'telefone', 'email', 'morada', 'horário', 'presidente'];
+    const chips = ['data', 'data fim', 'hora', 'hora fim', 'local', 'número', 'pontos', 'nome', 'idade', 'requerente', 'cc', 'nif', 'nascimento', 'residência', 'finalidade', 'agregado', 'telefone', 'email', 'morada', 'horário', 'presidente', 'hoje'];
     $('#chips').innerHTML = chips.map(c => `<button class="chip" data-t="[${c}]">[${c}]</button>`).join('');
   }
 
@@ -340,7 +385,11 @@
     if (f.folha) $('#folha-txt').textContent = `Imprimir ${f.folha.cols * f.folha.rows} postais por folha A4 (com linhas de corte)`;
     avisoFicha();
     const prox = proximoNumero();
-    document.querySelectorAll('.num-hint').forEach(h => { h.textContent = `O próximo número livre é ${prox}. Fica registado quando imprimir ou guardar.`; });
+    const qual = serieAtual() === 'atestados' ? 'atestados e declarações' : 'editais';
+    document.querySelectorAll('.num-hint').forEach(h => { h.textContent = `Próximo número livre (${qual}): ${prox}. Fica registado quando imprimir ou guardar.`; });
+    document.querySelectorAll('.sel-pessoa').forEach(s => { if (document.activeElement !== s) s.innerHTML = opcoesPessoas(); });
+    const usa = camposUsados();
+    $('#c-doc').hidden = !(usa.requerente || usa.cc || usa.nif || usa.nascimento || usa.residencia || usa.finalidade || usa.agregado);
     if (window.SIMPLES) window.SIMPLES.sincronizar();
   }
   function contaNomes() {
@@ -362,6 +411,9 @@
       hora: t.includes('[hora]'), horaFim: t.includes('[hora fim]'),
       local: t.includes('[local]'),
       numero: /\[(número|numero|n\.º)\]/.test(t), pontos: /\[(pontos|ordem de trabalhos)\]/.test(t),
+      requerente: t.includes('[requerente]'), cc: t.includes('[cc]'), nif: t.includes('[nif]'),
+      nascimento: t.includes('[nascimento]'), residencia: /\[resid[eê]ncia\]/.test(t),
+      finalidade: t.includes('[finalidade]'), agregado: t.includes('[agregado]'),
     };
   }
 
@@ -690,7 +742,7 @@
         return { ok: true };
       }
       const r = await api.exportar(job);
-      if (r && r.ok && occ().numerado) registarNumero(state.campos && state.campos.numero);
+      if (r && r.ok && occ().numerado) { registarNumero(state.campos && state.campos.numero); registarDocumento(); }
       if (r && r.ok && r.copiado) toast('Imagem copiada ✔ Agora é só colar (Ctrl+V) no WhatsApp ou Facebook.', 4500);
       else if (r && r.ok && r.caminho) toast('Guardado em: ' + r.caminho, 3500);
       else if (r && r.ok) toast('Enviado para a impressora ✔', 3000);
@@ -836,6 +888,12 @@
       el.addEventListener('input', () => setTexto(el.dataset.campo, el.value));
     });
     document.querySelectorAll('[data-c]').forEach(el => el.addEventListener('input', () => setCampo(el.dataset.c, el.value)));
+    document.querySelectorAll('[data-pessoa]').forEach(el => el.addEventListener('change', () => { if (el.value) usarPessoa(el.value); el.value = ''; }));
+    document.querySelectorAll('[data-qr-contactos]').forEach(b => b.addEventListener('click', () => {
+      setQR({ ativo: true, texto: '[contactos]', legenda: 'Guarde o contacto da Junta no telemóvel' });
+      if (!ficha.telefone && !ficha.email) toast('Preencha os Dados da Junta (telefone e e-mail) para o código ficar completo.', 4500);
+      else toast('Código QR com os contactos da Junta ✔');
+    }));
     $('#chips').addEventListener('mousedown', e => e.preventDefault()); // não tirar o cursor do texto
     $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (b) inserirToken(b.dataset.t); };
     $('#frases').addEventListener('change', e => aplicarFrase(+e.target.value));
@@ -897,14 +955,14 @@
   /* ---------- API usada pelo modo simples ---------- */
   window.APP = {
     get state() { return state; }, get ficha() { return ficha; },
-    occ, fmt, listaNomes, proximoNumero, contaNomes, camposUsados, fichaEmFalta, infoData, iconeOcasiao, quandoTexto,
+    occ, fmt, listaNomes, proximoNumero, serieAtual, registo, usarPessoa, opcoesPessoas, contaNomes, camposUsados, fichaEmFalta, infoData, iconeOcasiao, quandoTexto,
     escolherOcasiao, aplicarFrase, mudarFrase, avisoEncerramento, setTexto, setCampo, setQR, setFormato, setModoCor,
     ativarNomes, setNomes, selecionarFoto, adicionarFotos, desenharGaleria,
     desenharEm, desenharMiniaturas, desenharMini, ligarEdicao, atualizar, persist, marcarTrabalho, abrirRecente,
     exportar, listarImpressoras, verNaPorta, abrirFicha, mudarModo, toast, desfazer, refazer, abrirTrabalhoFicheiro, guardarTrabalhoFicheiro,
     get aEditar() { return !!aEditar; },
     fazerAniversarios, juntarPessoas, gravarJa, estadoParaExportar, nomeFicheiro,
-    aoMudarPessoas() { desenharLembretes(); if (window.SIMPLES) window.SIMPLES.aoMudarPessoas(); },
+    aoMudarPessoas() { desenharLembretes(); document.querySelectorAll('.sel-pessoa').forEach(x => { x.innerHTML = opcoesPessoas(); }); if (window.SIMPLES) window.SIMPLES.aoMudarPessoas(); },
     setCopias: n => { state.copias = Math.max(1, Math.min(99, n || 1)); persist(); },
     get impressora() { return localStorage.getItem(GUARDAR_IMPRESSORA) || ''; },
     set impressora(v) { localStorage.setItem(GUARDAR_IMPRESSORA, v || ''); },

@@ -28,7 +28,30 @@
       'nome': state.nomeAtual, 'idade': state.idadeAtual,
       'numero': c.numero, 'n.º': c.numero,
       'pontos': pontosTexto(c.pontos), 'ordem de trabalhos': pontosTexto(c.pontos),
+      'requerente': c.requerente, 'cc': c.cc, 'nif': c.nif,
+      'nascimento': DX(lerData(c.nascimento), { ano: true }),
+      'residencia': c.residencia, 'finalidade': c.finalidade,
+      'agregado': agregadoTexto(c.agregado),
     };
+  }
+  // agregado familiar: uma pessoa por linha → "• Nome (parentesco)"
+  function agregadoTexto(t) {
+    const ls = String(t || '').split('\n').map(l => l.trim().replace(/^[-•*·]\s*/, '')).filter(Boolean);
+    if (!ls.length) return ['______________________________________________', '______________________________________________', '______________________________________________'].join('\n');
+    return ls.map(l => '• ' + l).join('\n');
+  }
+  // cartão de contacto (vCard) da Junta: o telemóvel guarda o contacto ao ler o código
+  function vcardJunta(f) {
+    f = f || {};
+    const e = v => String(v || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, ' ');
+    const l = ['BEGIN:VCARD', 'VERSION:3.0', 'N:;Junta de Freguesia de Cervães;;;', 'FN:Junta de Freguesia de Cervães', 'ORG:Junta de Freguesia de Cervães'];
+    if (f.telefone) l.push('TEL;TYPE=WORK,VOICE:' + e(f.telefone));
+    if (f.email) l.push('EMAIL;TYPE=INTERNET:' + e(f.email));
+    if (f.morada) l.push('ADR;TYPE=WORK:;;' + e(f.morada) + ';Cervães;Vila Verde;;Portugal');
+    if (f.site) l.push('URL:' + e(f.site));
+    if (f.horario) l.push('NOTE:Horário: ' + e(f.horario));
+    l.push('END:VCARD');
+    return l.join('\r\n');
   }
   // ordem de trabalhos: um ponto por linha → "1. …;" (o último termina com ponto final)
   function pontosTexto(t) {
@@ -109,7 +132,8 @@
   function qr(ctx, cls = '') {
     const q = ctx.s.qr;
     if (!q || !q.ativo || !q.texto || !q.texto.trim()) return '';
-    const svg = qrSVG(q.texto.trim());
+    const txt = /^\[contactos\]$/i.test(q.texto.trim()) ? vcardJunta(ctx.s.ficha) : q.texto.trim();
+    const svg = qrSVG(txt);
     if (!svg) return '';
     return `<div class="qr ${cls}"><div class="qr-code">${svg}</div>${q.legenda ? `<span>${rich(q.legenda)}</span>` : ''}</div>`;
   }

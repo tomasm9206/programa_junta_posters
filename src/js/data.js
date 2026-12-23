@@ -67,6 +67,7 @@
     { id: 'locais', nome: 'Vila Verde e Cervães' },
     { id: 'avisos', nome: 'Avisos da Junta' },
     { id: 'editais', nome: 'Editais e convocatórias' },
+    { id: 'documentos', nome: 'Atestados e certificados' },
   ];
 
   /* ---------- Ocasiões ----------
@@ -527,6 +528,59 @@
           mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, **torna público** que se encontra em consulta pública, de [data] a [data fim], o documento ______________________, que pode ser consultado na sede da Junta de Freguesia, durante o horário de atendimento.\n\nAs sugestões podem ser entregues na Junta de Freguesia ou enviadas para [email].\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
         { titulo: 'Edital', subtitulo: 'N.º [número] · Reunião de Junta',
           mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, **torna público** que a reunião pública da Junta de Freguesia se realiza no dia [data], pelas [hora], em [local], com a seguinte ordem de trabalhos:\n\n[pontos]\n\nPara constar se passou o presente edital e outros de igual teor, que vão ser afixados nos lugares públicos do costume.' },
+      ],
+    },
+    {
+      id: 'atestado', grupo: 'documentos', nome: 'Atestado de residência', aviso: true, numerado: 'atestados', documento: true, formato: 'a4v',
+      paleta: P.edital, hero: 'document', decor: [], fonte: 'Cinzel', layout: 'edital',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Atestado de Residência', subtitulo: 'N.º [número]',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, concelho de Vila Verde, **atesta**, para os devidos efeitos, que **[requerente]**, nascido(a) em [nascimento], portador(a) do Cartão de Cidadão n.º [cc], contribuinte n.º [nif], reside na freguesia de Cervães, em [residência].\n\nO presente atestado destina-se a: [finalidade].\n\nPor ser verdade e me ter sido pedido, passo o presente atestado, que vai assinado e autenticado com o selo branco em uso nesta Junta de Freguesia.' },
+        { titulo: 'Atestado de Residência', subtitulo: 'N.º [número]',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, concelho de Vila Verde, **atesta**, para os devidos efeitos, que **[requerente]**, nascido(a) em [nascimento], portador(a) do Cartão de Cidadão n.º [cc], contribuinte n.º [nif], reside na freguesia de Cervães, em [residência], conforme declaração das testemunhas ______________________ e ______________________, eleitores nesta freguesia.\n\nO presente atestado destina-se a: [finalidade].\n\nPor ser verdade e me ter sido pedido, passo o presente atestado, que vai assinado e autenticado com o selo branco em uso nesta Junta de Freguesia.' },
+      ],
+    },
+    {
+      id: 'agregado', grupo: 'documentos', nome: 'Atestado de agregado familiar', aviso: true, numerado: 'atestados', documento: true, formato: 'a4v',
+      paleta: P.edital, hero: 'people', decor: [], fonte: 'Cinzel', layout: 'edital',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Atestado', subtitulo: 'Composição do agregado familiar · N.º [número]',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, concelho de Vila Verde, **atesta**, para os devidos efeitos, que o agregado familiar de **[requerente]**, portador(a) do Cartão de Cidadão n.º [cc], contribuinte n.º [nif], residente em [residência], nesta freguesia, é composto pelas seguintes pessoas:\n\n[agregado]\n\nO presente atestado destina-se a: [finalidade].\n\nPor ser verdade e me ter sido pedido, passo o presente atestado, que vai assinado e autenticado com o selo branco em uso nesta Junta de Freguesia.' },
+      ],
+    },
+    {
+      id: 'prova-vida', grupo: 'documentos', nome: 'Prova de vida', aviso: true, numerado: 'atestados', documento: true, formato: 'a4v',
+      paleta: P.edital, hero: 'document', decor: [], fonte: 'Cinzel', layout: 'edital',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Atestado de Vida', subtitulo: 'Prova de vida · N.º [número]',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, concelho de Vila Verde, **atesta**, para os devidos efeitos, que **[requerente]**, nascido(a) em [nascimento], portador(a) do Cartão de Cidadão n.º [cc], contribuinte n.º [nif], residente em [residência], nesta freguesia, **se encontra vivo(a)**, tendo comparecido pessoalmente nesta Junta de Freguesia na presente data.\n\nO presente atestado destina-se a: [finalidade].\n\nPor ser verdade e me ter sido pedido, passo o presente atestado, que vai assinado e autenticado com o selo branco em uso nesta Junta de Freguesia.' },
+      ],
+    },
+    {
+      id: 'declaracao', grupo: 'documentos', nome: 'Declaração', aviso: true, numerado: 'atestados', documento: true, formato: 'a4v',
+      paleta: P.edital, hero: 'document', decor: [], fonte: 'Cinzel', layout: 'edital',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Declaração', subtitulo: 'N.º [número]',
+          mensagem: '**[presidente]**, Presidente da Junta de Freguesia de Cervães, concelho de Vila Verde, **declara**, para os devidos efeitos, que **[requerente]**, portador(a) do Cartão de Cidadão n.º [cc], residente em [residência], nesta freguesia,\n\n______________________________________________\n______________________________________________\n______________________________________________\n\nA presente declaração destina-se a: [finalidade].\n\nPor ser verdade, passo a presente declaração, que vai assinada e autenticada com o selo branco em uso nesta Junta de Freguesia.' },
+      ],
+    },
+    {
+      id: 'certificado', grupo: 'documentos', nome: 'Certificado / diploma', formato: 'a4h',
+      paleta: P.edital, hero: 'laurel', decor: ['laurel', 'star'], fonte: 'Great Vibes', layout: 'classico',
+      assinatura: PRESIDENTE,
+      frases: [
+        { titulo: 'Certificado', subtitulo: 'de participação',
+          mensagem: 'A Junta de Freguesia de Cervães certifica que\n**[nome]**\nparticipou em ______________________, realizado(a) em [data].\n\nObrigado pela sua participação!' },
+        { titulo: 'Diploma de Mérito', subtitulo: 'Excelência escolar',
+          mensagem: 'A Junta de Freguesia de Cervães distingue\n**[nome]**\npelo excelente aproveitamento escolar no ano letivo ______.\n\nParabéns! Cervães orgulha-se de ti.' },
+        { titulo: 'Voto de Louvor', subtitulo: 'Reconhecimento',
+          mensagem: 'A Junta de Freguesia de Cervães atribui a\n**[nome]**\num Voto de Louvor, em reconhecimento ______________________, em prol da comunidade de Cervães.\n\nO nosso profundo agradecimento.' },
+        { titulo: 'Homenagem', subtitulo: 'Uma vida dedicada a Cervães',
+          mensagem: 'A Junta de Freguesia de Cervães presta homenagem a\n**[nome]**\npela dedicação de uma vida à nossa terra e às suas gentes.\n\nCom gratidão e reconhecimento.' },
       ],
     },
   ];

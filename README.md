@@ -4,6 +4,14 @@ Programa para Windows que cria **postais, cartazes e avisos** da **Junta de Freg
 
 ![Brasão](src/assets/icon-64.png)
 
+## Novidades da versão 1.4: a Junta mais moderna
+
+- **📄 Atestados e declarações**: atestado de residência (também com testemunhas), composição do agregado familiar, prova de vida (para pensões, também do estrangeiro) e declaração. Escolhe-se a pessoa da lista e o nome, a data de nascimento e a morada preenchem-se sozinhos. Numeração própria por ano (*N.º 3/2027*), separada da dos editais.
+- **📒 Livro de registo**: todos os editais, atestados e declarações emitidos (número, data, requerente, finalidade), com filtro por ano e **Guardar para Excel**.
+- **🏅 Certificados e diplomas**: certificado de participação, diploma de mérito escolar, voto de louvor e homenagem. Com a lista de nomes, sai um certificado por pessoa.
+- **📺 Montra / Televisão**: liga-se uma televisão ao computador e os cartazes passam em ecrã cheio, um a seguir ao outro, com as horas, a data e o horário da Junta. O ecrã não se apaga sozinho. Os atestados nunca aparecem na montra (dados pessoais).
+- **📇 Código QR com os contactos da Junta**: quem o lê com o telemóvel guarda o telefone, o e-mail e a morada da Junta nos contactos.
+
 ## Novidades da versão 1.3: mais útil no dia a dia
 
 - **📜 Editais e convocatórias numerados**: modelo oficial próprio, com o número seguinte posto sozinho (ex.: *Edital n.º 3/2027*) e a ordem de trabalhos numerada automaticamente. O número fica registado quando imprime ou guarda.
@@ -123,6 +131,8 @@ Estrutura:
 | `src/js/etiquetas.js` | Etiquetas de morada |
 | `src/js/copia.js` | Cópia de segurança |
 | `src/js/video.js` | Postal animado (vídeo MP4) |
+| `src/js/registo.js` | Livro de registo dos documentos emitidos |
+| `src/js/montra.js` | Montra / televisão (cartazes em ecrã cheio) |
 | `src/js/data.js` | Ocasiões, frases, cores, formatos e calendário (datas móveis) |
 | `src/js/decor.js` | Ilustrações (desenhos vetoriais) |
 | `src/js/poster.js`, `src/css/poster.css` | Os 9 modelos de cartaz, campos automáticos e código QR |

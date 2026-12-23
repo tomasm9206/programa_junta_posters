@@ -1,5 +1,5 @@
 /* Postais Cervães — processo principal (Electron) */
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, Menu, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -181,7 +181,15 @@ ipcMain.handle('trabalho:guardar', async (_e, dados, nome) => {
 const TIPOS_FICHEIRO = {
   copia: { titulo: 'Cópia de segurança', filtro: { name: 'Cópia de segurança dos Postais Cervães', extensions: ['postais-copia'] } },
   video: { titulo: 'Gravar postal animado', filtro: { name: 'Vídeo', extensions: ['mp4', 'webm'] } },
+  csv: { titulo: 'Guardar para Excel', filtro: { name: 'Folha de cálculo (CSV)', extensions: ['csv'] } },
 };
+
+/* montra / televisão: não deixar o ecrã apagar enquanto mostra os cartazes */
+let bloqueioEcra = null;
+ipcMain.on('montra:acordado', (_e, ligar) => {
+  if (ligar && bloqueioEcra === null) bloqueioEcra = powerSaveBlocker.start('prevent-display-sleep');
+  if (!ligar && bloqueioEcra !== null) { powerSaveBlocker.stop(bloqueioEcra); bloqueioEcra = null; }
+});
 ipcMain.handle('ficheiro:guardar', async (_e, tipo, nome, dados) => {
   const t = TIPOS_FICHEIRO[tipo]; if (!t) return {};
   const r = await dialog.showSaveDialog(janela, { title: t.titulo, defaultPath: path.join(app.getPath('documents'), nome), filters: [t.filtro] });
